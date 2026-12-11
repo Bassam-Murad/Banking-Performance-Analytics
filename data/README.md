@@ -20,4 +20,6 @@ The release filenames and sizes are verified. Sheet names, row counts, original 
 - Include synthetic banking data only; exclude confidential records, credentials and external connection details.
 - Retain the original source structure to support reproducible refreshes.
 
+See the [data dictionary](../documentation/data-dictionary.md) and [refresh guide](../documentation/refresh-guide.md).
+
 See the [project overview](../README.md) and [Power BI report directory](../dashboard/README.md).
