@@ -1,0 +1,316 @@
+Deposit Growth Drivers HTML = 
+/* DEPOSIT GROWTH DRIVERS V1 | 1060 x 360 | HTML Content Regular */
+/* 01. DATE, GEOGRAPHY, BRANCH AND SEGMENT SLICERS */
+VAR _DateFiltered = ISFILTERED ( DimDate )
+VAR _GeoFiltered = ISCROSSFILTERED ( DimCustomer )
+VAR _CustomerBranches = VALUES ( DimCustomer[HomeBranchID] )
+VAR _Branches =
+    FILTER (
+        VALUES ( DimBranch[BranchID] ),
+        NOT _GeoFiltered
+            || CONTAINS (
+                _CustomerBranches,
+                DimCustomer[HomeBranchID],
+                DimBranch[BranchID]
+            )
+    )
+VAR _Segments = VALUES ( DimSegment[Segment] )
+
+/* 02. REPORTING MONTH: SLICER OR LATEST SNAPSHOT */
+VAR _LatestSnapshot =
+    CALCULATE (
+        MAX ( FactFinancialMonthly[SnapshotDate] ),
+        REMOVEFILTERS ( DimDate ),
+        TREATAS ( _Branches, FactFinancialMonthly[BranchID] ),
+        KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+    )
+VAR _ReportMonth =
+    IF (
+        _DateFiltered,
+        EOMONTH ( MAX ( DimDate[Date] ), 0 ),
+        IF ( NOT ISBLANK ( _LatestSnapshot ), EOMONTH ( _LatestSnapshot, 0 ) )
+    )
+VAR _CurrentStart = EOMONTH ( _ReportMonth, -1 ) + 1
+VAR _CurrentEnd = _ReportMonth + 1
+VAR _PreviousStart = EOMONTH ( _ReportMonth, -2 ) + 1
+VAR _PreviousEnd = _CurrentStart
+
+/* Find the last monthly snapshot inside each period. */
+VAR _CurrentSnapshot =
+    CALCULATE (
+        MAX ( FactFinancialMonthly[SnapshotDate] ),
+        REMOVEFILTERS ( DimDate ),
+        FILTER (
+            ALL ( FactFinancialMonthly[SnapshotDate] ),
+            FactFinancialMonthly[SnapshotDate] >= _CurrentStart
+                && FactFinancialMonthly[SnapshotDate] < _CurrentEnd
+        ),
+        TREATAS ( _Branches, FactFinancialMonthly[BranchID] ),
+        KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+    )
+VAR _PreviousSnapshot =
+    CALCULATE (
+        MAX ( FactFinancialMonthly[SnapshotDate] ),
+        REMOVEFILTERS ( DimDate ),
+        FILTER (
+            ALL ( FactFinancialMonthly[SnapshotDate] ),
+            FactFinancialMonthly[SnapshotDate] >= _PreviousStart
+                && FactFinancialMonthly[SnapshotDate] < _PreviousEnd
+        ),
+        TREATAS ( _Branches, FactFinancialMonthly[BranchID] ),
+        KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+    )
+
+VAR _HasPeriod = NOT ISBLANK ( _ReportMonth )
+VAR _CurrentLabel = IF ( _HasPeriod, FORMAT ( _ReportMonth, "MMM yyyy", "en-US" ), "N/A" )
+VAR _PreviousLabel = IF ( _HasPeriod, FORMAT ( EOMONTH ( _ReportMonth, -1 ), "MMM yyyy", "en-US" ), "N/A" )
+
+/* 03. BRANCH BALANCES: SAME SNAPSHOTS AND SCOPE AS EXECUTIVE KPIs */
+VAR _BranchData =
+    ADDCOLUMNS (
+        _Branches,
+        "__Name", CALCULATE ( SELECTEDVALUE ( DimBranch[BranchName] ) ),
+        "__Province",
+            VAR _City = TRIM ( CALCULATE ( SELECTEDVALUE ( DimBranch[City] ) ) )
+            RETURN
+                SWITCH ( TRUE (),
+                    _City IN { "Ottawa", "Toronto", "Kingston", "London", "Hamilton" }, "Ontario",
+                    _City IN { "Vancouver", "Burnaby", "Victoria", "Surrey" }, "British Columbia",
+                    _City IN { "Calgary", "Edmonton" }, "Alberta",
+                    "Unmapped"
+                ),
+        "__Now",
+            VAR _ID = DimBranch[BranchID]
+            RETURN IF ( NOT ISBLANK ( _CurrentSnapshot ),
+                CALCULATE ( SUM ( FactFinancialMonthly[DepositBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactFinancialMonthly[SnapshotDate] = _CurrentSnapshot,
+                    TREATAS ( { _ID }, FactFinancialMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+                )
+            ),
+        "__Prev",
+            VAR _ID = DimBranch[BranchID]
+            RETURN IF ( NOT ISBLANK ( _PreviousSnapshot ),
+                CALCULATE ( SUM ( FactFinancialMonthly[DepositBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactFinancialMonthly[SnapshotDate] = _PreviousSnapshot,
+                    TREATAS ( { _ID }, FactFinancialMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+                )
+            )
+    )
+VAR _ProvinceKeys = DISTINCT ( SELECTCOLUMNS ( _BranchData, "__P", [__Province] ) )
+VAR _ProvinceData =
+    ADDCOLUMNS ( _ProvinceKeys,
+        "__Now", VAR _P = [__P] RETURN SUMX ( FILTER ( _BranchData, [__Province] = _P ), [__Now] ),
+        "__Prev", VAR _P = [__P] RETURN SUMX ( FILTER ( _BranchData, [__Province] = _P ), [__Prev] )
+    )
+
+/* 04. CUSTOMER SEGMENT BALANCES */
+VAR _SegmentData =
+    ADDCOLUMNS ( _Segments,
+        "__Now",
+            VAR _S = DimSegment[Segment]
+            RETURN IF ( NOT ISBLANK ( _CurrentSnapshot ),
+                CALCULATE ( SUM ( FactFinancialMonthly[DepositBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactFinancialMonthly[SnapshotDate] = _CurrentSnapshot,
+                    TREATAS ( _Branches, FactFinancialMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( { _S }, FactFinancialMonthly[Segment] ) )
+                )
+            ),
+        "__Prev",
+            VAR _S = DimSegment[Segment]
+            RETURN IF ( NOT ISBLANK ( _PreviousSnapshot ),
+                CALCULATE ( SUM ( FactFinancialMonthly[DepositBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactFinancialMonthly[SnapshotDate] = _PreviousSnapshot,
+                    TREATAS ( _Branches, FactFinancialMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( { _S }, FactFinancialMonthly[Segment] ) )
+                )
+            )
+    )
+
+/* 05. DEPOSIT PRODUCT BALANCES: ACCOUNT-LEVEL SOURCE
+   Same reporting dates as the financial KPIs. Product totals are independent
+   account closing balances; do not silently force them to match the financial fact. */
+VAR _ProductKeys =
+    FILTER ( VALUES ( DimProduct[ProductName] ),
+        DimProduct[ProductName] IN { "Current Account", "Savings Account", "Term Deposit" }
+    )
+VAR _ProductData =
+    ADDCOLUMNS ( _ProductKeys,
+        "__Now",
+            VAR _N = DimProduct[ProductName]
+            VAR _IDs = CALCULATETABLE ( VALUES ( DimProduct[ProductID] ),
+                KEEPFILTERS ( DimProduct[ProductCategory] = "Deposit" ),
+                KEEPFILTERS ( DimProduct[ProductName] = _N ) )
+            RETURN IF ( NOT ISBLANK ( _CurrentSnapshot ),
+                CALCULATE ( SUM ( FactAccountMonthly[ClosingBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactAccountMonthly[SnapshotDate] = _CurrentSnapshot,
+                    TREATAS ( _Branches, FactAccountMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( _Segments, FactAccountMonthly[Segment] ) ),
+                    KEEPFILTERS ( TREATAS ( _IDs, FactAccountMonthly[ProductID] ) )
+                )
+            ),
+        "__Prev",
+            VAR _N = DimProduct[ProductName]
+            VAR _IDs = CALCULATETABLE ( VALUES ( DimProduct[ProductID] ),
+                KEEPFILTERS ( DimProduct[ProductCategory] = "Deposit" ),
+                KEEPFILTERS ( DimProduct[ProductName] = _N ) )
+            RETURN IF ( NOT ISBLANK ( _PreviousSnapshot ),
+                CALCULATE ( SUM ( FactAccountMonthly[ClosingBalance] ),
+                    REMOVEFILTERS ( DimDate ),
+                    FactAccountMonthly[SnapshotDate] = _PreviousSnapshot,
+                    TREATAS ( _Branches, FactAccountMonthly[BranchID] ),
+                    KEEPFILTERS ( TREATAS ( _Segments, FactAccountMonthly[Segment] ) ),
+                    KEEPFILTERS ( TREATAS ( _IDs, FactAccountMonthly[ProductID] ) )
+                )
+            )
+    )
+
+/* 06. SERIALIZE FOUR VIEWS. BLANK BALANCES REMAIN BLANK. */
+VAR _DriverData =
+    UNION (
+        SELECTCOLUMNS ( _ProductData, "__Mode", "product", "__Key", DimProduct[ProductName], "__Label", DimProduct[ProductName], "__Current", [__Now], "__Previous", [__Prev] ),
+        SELECTCOLUMNS ( _SegmentData, "__Mode", "segment", "__Key", COALESCE ( DimSegment[Segment] & "", "Unknown" ), "__Label", COALESCE ( DimSegment[Segment] & "", "Unknown" ), "__Current", [__Now], "__Previous", [__Prev] ),
+        SELECTCOLUMNS ( _ProvinceData, "__Mode", "province", "__Key", [__P], "__Label", [__P], "__Current", [__Now], "__Previous", [__Prev] ),
+        SELECTCOLUMNS ( _BranchData, "__Mode", "branch", "__Key", DimBranch[BranchID] & "", "__Label", COALESCE ( [__Name], DimBranch[BranchID] & "" ), "__Current", [__Now], "__Previous", [__Prev] )
+    )
+VAR _DataHTML =
+    CONCATENATEX ( _DriverData,
+        VAR _Name = SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [__Label], "&", "&amp;" ), "'", "&#39;" ), "<", "&lt;" ), ">", "&gt;" )
+        VAR _Key = SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [__Key], "&", "&amp;" ), "'", "&#39;" ), "<", "&lt;" ), ">", "&gt;" )
+        RETURN
+            "<i data-mode='" & [__Mode] & "' data-key='" & _Key & "' data-name='" & _Name &
+            "' data-now='" & IF ( ISBLANK ( [__Current] ), "", FORMAT ( [__Current], "0.0000", "en-US" ) ) &
+            "' data-prev='" & IF ( ISBLANK ( [__Previous] ), "", FORMAT ( [__Previous], "0.0000", "en-US" ) ) & "'></i>",
+        ""
+    )
+
+VAR _CSS =
+    "<style>"
+    & ".gd-root{width:1060px;height:360px;box-sizing:border-box;position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 10% 0%,rgba(174,91,211,.17),tran"
+    & "sparent 48%),linear-gradient(112deg,rgba(35,18,50,.73),rgba(18,12,36,.76));backdrop-filter:blur(16px);color:#FAF5FF;font-family:Aptos,'Segoe UI Variable',Inter,'Segoe UI',sans-seri"
+    & "f;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}"
+    & ".gd-root *{box-sizing:border-box}.gd-root button{font-family:inherit}.gd-header{height:61px;display:flex;align-items:center;gap:18px;padding:0 18px}.gd-heading{flex:1;min-width:0}."
+    & "gd-title{font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.15}.gd-sub{font-size:9px;letter-spacing:1.3px;col"
+    & "or:#BEA7CF;margin-top:5px;font-weight:600}.gd-nav{display:flex;gap:4px;padding:4px;background:rgba(35,18,50,.35);border-radius:9px}.gd-btn{border:1px solid transparent;border-radiu"
+    & "s:6px;padding:7px 12px;color:#D8C2E8;background:transparent;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s}.gd-btn:hover{background:rgb"
+    & "a(219,99,255,.13)}.gd-btn[aria-pressed=true]{background:linear-gradient(130deg,rgba(175,99,221,.55),rgba(105,62,151,.65));border-color:rgba(225,172,255,.28);color:#fff}.gd-btn:focu"
+    & "s-visible{outline:2px solid #E6A6FF;outline-offset:1px}.gd-period{text-align:right;white-space:nowrap;min-width:115px}.gd-period small{display:block;color:#BDA5CF;letter-spacing:1."
+    & "2px;font-size:8px;font-weight:650}.gd-period b{display:block;font-size:17px;font-weight:700;margin-top:3px;color:#FFF5FF}.gd-body{height:268px;display:grid;grid-template-columns: m"
+    & "inmax(0,1fr) 220px;gap:12px;padding:0 14px}.gd-chart{position:relative;min-width:0;border-radius:10px;background:rgba(23,12,39,.15);overflow:hidden}.gd-charthead{height:25px;displa"
+    & "y:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#D1BCE0;font-size:10px;font-weight:600;gap:8px}.gd-scale{font-size:9px;color:#BAA3CB;white-space:nowrap"
+    & "}.gd-svg{display:block;width:100%;height:243px;overflow:hidden}.gd-svg text{stroke:none!important;stroke-width:0!important;paint-order:normal!important;text-shadow:none!important;f"
+    & "ilter:none!important}.gd-grid{stroke:#C4A5DB;stroke-opacity:.13;stroke-dasharray:3 5}.gd-axis{fill:#B49AC7;font-size:9px;font-weight:500}.gd-value{font-family:'Aptos Display',Aptos"
+    & ",'Segoe UI',sans-serif;font-size:12px;font-weight:750;letter-spacing:-.2px;font-variant-numeric:tabular-nums}.gd-cat{fill:#E5D4EF;font-size:10px;font-weight:650}.gd-mark{cursor:def"
+    & "ault;outline:none}.gd-mark:hover rect,.gd-mark:focus rect{stroke:#fff;stroke-width:1.2}.gd-mark:hover .gd-value,.gd-mark:focus .gd-value{fill:#fff}.gd-side{display:flex;flex-direct"
+    & "ion:column;gap:7px;padding:2px 6px 0 12px;border-left:1px solid rgba(219,99,255,.12);min-width:0}.gd-side-kicker{font-size:9px;font-weight:700;letter-spacing:1.2px;color:#BFA6D0}.g"
+    & "d-net{font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-size:27px;font-weight:750;letter-spacing:-.7px;line-height:1.05;font-variant-numeric:tabular-nums}.gd-rate{font-s"
+    & "ize:10px;font-weight:650;color:#C9B2DA;margin-top:3px}.gd-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px 0;border-top:1px solid rgba(219,99,255,.12);border-bot"
+    & "tom:1px solid rgba(219,99,255,.12)}.gd-pair small{display:block;color:#BFA6D0;font-size:8px;letter-spacing:.5px;font-weight:650}.gd-pair b{display:block;font-size:15px;font-weight:"
+    & "750;line-height:1.2;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.gd-driver{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;ali"
+    & "gn-items:center}.gd-driver small{grid-column:1/-1;color:#BFA6D0;font-size:8px;font-weight:700;letter-spacing:.65px}.gd-driver span{font-size:11px;white-space:nowrap;overflow:hidden"
+    & ";text-overflow:ellipsis;font-weight:650}.gd-driver b{font-size:12px;font-weight:750;white-space:nowrap}.gd-count{font-size:9px;color:#C1ADCE;margin-top:auto;padding-bottom:5px}.gd-"
+    & "footer{height:31px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 18px;font-size:9px;color:#C2ACD0}.gd-legend{display:flex;gap:10px;white-space:now"
+    & "rap}.gd-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}.gd-note{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd-tip"
+    & "{position:absolute;z-index:5;display:none;pointer-events:none;max-width:245px;min-width:155px;border-radius:9px;background:rgba(33,16,47,.98);border:1px solid rgba(219,99,255,.28);"
+    & "padding:10px 12px;color:#F5E9FC;font-size:11px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.32);white-space:pre-line}.gd-hidden{display:none!important}.gd-empty{position:abso"
+    & "lute;inset:30px 12px 12px;display:none;align-items:center;justify-content:center;text-align:center;color:#D4BCE4;font-size:14px;line-height:1.5}.gd-empty.on{display:flex}"
+    & "</style>"
+
+VAR _JS =
+    "(function(){"
+    & "var script=document.currentScript,root=script&&script.closest('.gd-root');if(!root){var roots=document.querySelectorAll('.gd-root');root=roots[roots.length-1];}if(!root||root.datas"
+    & "et.ready==='1')return;root.dataset.ready='1';"
+    & "var q=function(s){return root.querySelector(s)},svg=q('.gd-svg'),tip=q('.gd-tip'),panel=q('.gd-chart'),NS='http://www.w3.org/2000/svg',mode='product';"
+    & "var current=root.dataset.current,previous=root.dataset.previous,all=Array.from(q('.gd-hidden').children).map(function(e){var d=e.dataset;return {mode:d.mode,key:d.key,name:d.name,n"
+    & "ow:d.now===''?null:Number(d.now),prev:d.prev===''?null:Number(d.prev)};});"
+    & "var colors={pos:'#66E2BA',neg:'#FF708E',neutral:'#C4A5D6',balance:'#C485E8'};"
+    & "function text(sel,value){q(sel).textContent=value;}"
+    & "function sum(a,f){return a.reduce(function(s,r){return s+f(r)},0);}"
+    & "function money(v,signed){var a=Math.abs(v),sign=v<0?'−':signed&&v>0?'+':'';return sign+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K"
+    & "':a.toLocaleString('en-US',{maximumFractionDigits:2}));}"
+    & "function exact(v){return (v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}"
+    & "function pct(v){return (v>0?'+':'')+(v*100).toFixed(2)+'%';}"
+    & "function col(v){return v>0?colors.pos:v<0?colors.neg:colors.neutral;}"
+    & "function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);Object.keys(attrs||{}).forEach(function(k){e.setAttribute(k,attrs[k]);});(parent||svg).appendChild(e);return e;"
+    & "}"
+    & "function label(x,y,t,cls,attrs,parent){var a=Object.assign({x:x,y:y,'class':cls,'text-anchor':'middle'},attrs||{}),e=el('text',a,parent);e.textContent=t;return e;}"
+    & "function hide(){tip.style.display='none';}"
+    & "function show(e,r,g){var p=panel.getBoundingClientRect();tip.textContent=r.name+'\n'+(r.total?'Balance: '+exact(r.end):'Previous: '+exact(r.prev)+'\nCurrent: '+exact(r.now)+'\nMove"
+    & "ment: '+money(r.delta,true))+(r.missing?'\nMissing category period treated as zero.':'');tip.style.display='block';var x=e&&Number.isFinite(e.clientX)&&e.clientX!==0?e.clientX-p.le"
+    & "ft:g.getBoundingClientRect().left-p.left;var y=e&&Number.isFinite(e.clientY)&&e.clientY!==0?e.clientY-p.top:50;tip.style.left=Math.max(5,Math.min(p.width-tip.offsetWidth-5,x+12))+'"
+    & "px';tip.style.top=Math.max(5,Math.min(p.height-tip.offsetHeight-5,y+12))+'px';}"
+    & "function short(r){if(r.total)return r.name;if(mode==='branch'&&!r.group)return r.key;if(r.name==='British Columbia')return 'British Columbia';if(r.name==='Current Account')return '"
+    & "Current';if(r.name==='Savings Account')return 'Savings';if(r.name==='Term Deposit')return 'Term';return r.name.length>17?r.name.slice(0,15)+'…':r.name;}"
+    & "function aggregate(a,name){return {name:name,key:name,now:sum(a,function(r){return r.now}),prev:sum(a,function(r){return r.prev}),delta:sum(a,function(r){return r.delta}),group:tru"
+    & "e,missing:a.some(function(r){return r.missing})};}"
+    & "function resetSide(){['.gd-net','.gd-rate','.gd-pos','.gd-neg','.gd-bestname','.gd-bestval','.gd-worstname','.gd-worstval'].forEach(function(s){text(s,'—');});text('.gd-count','');"
+    & "q('.gd-net').style.color=colors.neutral;}"
+    & "function render(){hide();svg.replaceChildren();resetSide();var rows=all.filter(function(r){return r.mode===mode&&(r.now!==null||r.prev!==null)});var valid=rows.some(function(r){ret"
+    & "urn r.now!==null})&&rows.some(function(r){return r.prev!==null});var source=mode==='product'?'Account closing balances':'Financial monthly deposit balances';text('.gd-note',source+"
+    & "' · '+previous+' → '+current);text('.gd-chartcaption',mode==='product'?'Deposit products · contribution to movement':'Deposit balances · contribution to movement');text('.gd-scale'"
+    & ",'');q('.gd-empty').classList.toggle('on',!valid);q('.gd-empty').textContent=valid?'':'No comparable balances for these two reporting months.';if(!valid)return;"
+    & "rows=rows.map(function(r){return Object.assign({},r,{missing:r.now===null||r.prev===null,now:r.now===null?0:r.now,prev:r.prev===null?0:r.prev,delta:(r.now||0)-(r.prev||0)});});"
+    & "var opening=sum(rows,function(r){return r.prev}),closing=sum(rows,function(r){return r.now}),net=closing-opening,positive=rows.filter(function(r){return r.delta>0}),negative=rows.f"
+    & "ilter(function(r){return r.delta<0}),gains=sum(positive,function(r){return r.delta}),losses=sum(negative,function(r){return r.delta});var best=positive.slice().sort(function(a,b){r"
+    & "eturn b.delta-a.delta})[0],worst=negative.slice().sort(function(a,b){return a.delta-b.delta})[0];"
+    & "text('.gd-net',money(net,true));q('.gd-net').style.color=col(net);text('.gd-rate',opening===0?'MoM rate unavailable':pct(net/Math.abs(opening))+' MoM');text('.gd-pos',money(gains,t"
+    & "rue));text('.gd-neg',money(losses,true));text('.gd-bestname',best?best.name:'None');text('.gd-bestval',best?money(best.delta,true):'—');text('.gd-worstname',worst?worst.name:'None'"
+    & ");text('.gd-worstval',worst?money(worst.delta,true):'—');q('.gd-bestname').title=best?best.name:'';q('.gd-worstname').title=worst?worst.name:'';text('.gd-count',positive.length+' i"
+    & "ncreasing · '+negative.length+' declining · '+(rows.length-positive.length-negative.length)+' flat');"
+    & "var ordered=rows.slice().sort(function(a,b){return Math.abs(b.delta)-Math.abs(a.delta)||a.name.localeCompare(b.name)}),display=ordered;if(ordered.length>9){var tail=ordered.slice(0"
+    & ");display=tail.splice(0,7);var p=tail.filter(function(r){return r.delta>=0}),n=tail.filter(function(r){return r.delta<0});if(p.length)display.push(aggregate(p,'Other gains'));if(n."
+    & "length)display.push(aggregate(n,'Other losses'));}display.sort(function(a,b){return b.delta-a.delta||a.name.localeCompare(b.name)});"
+    & "var running=opening,steps=[{name:previous,total:true,end:opening,delta:opening}];display.forEach(function(r){var start=running;running+=r.delta;steps.push(Object.assign({},r,{start"
+    & ":start,end:running}));});steps.push({name:current,total:true,end:closing,delta:closing});"
+    & "var ext=[opening,closing];steps.forEach(function(r){if(!r.total)ext.push(r.start,r.end)});var low=Math.min.apply(null,ext),high=Math.max.apply(null,ext),span=high-low;if(span<1e-8)"
+    & "span=Math.max(1,Math.abs(high)*.08);var rawLow=low-span*.22,rawHigh=high+span*.22,base=low>=0?Math.max(0,rawLow):rawLow;if(base>0)base=Math.max(0,base);var top=rawHigh;if(top<=base"
+    & ")top=base+span;var truncated=base>0||top<0;text('.gd-scale',truncated?'Zoomed balance axis · not zero-based':'Balance axis');"
+    & "var left=75,right=789,yTop=17,yBottom=191,w=right-left,slot=w/steps.length,bw=Math.min(67,slot*.62),Y=function(v){return yBottom-(v-base)/(top-base)*(yBottom-yTop);};"
+    & "for(var i=0;i<=4;i++){var v=base+(top-base)*i/4,y=Y(v);el('line',{x1:left,x2:right,y1:y,y2:y,'class':'gd-grid'});label(left-8,y+3,money(v,false),'gd-axis',{'text-anchor':'end'});}"
+    & "if(base<0&&top>0)el('line',{x1:left,x2:right,y1:Y(0),y2:Y(0),stroke:'#BFA6D0','stroke-opacity':'.35'});"
+    & "var totalBase=base<=0&&top>=0?0:base;"
+    & "steps.forEach(function(r,i){var x=left+(i+.5)*slot,from=r.total?totalBase:r.start,to=r.end,y1=Y(from),y2=Y(to),h=Math.abs(y1-y2),color=r.total?colors.balance:col(r.delta),g=el('g',"
+    & "{'class':'gd-mark',tabindex:'0','aria-label':r.name+' '+money(r.delta,!r.total)});var rect=el('rect',{x:x-bw/2,y:Math.min(y1,y2)-(h<2?1:0),width:bw,height:Math.max(2,h),rx:Math.min"
+    & "(4,Math.max(1,h/3)),fill:color,'fill-opacity':r.total?'.88':'.85'},g);if(i<steps.length-1)el('line',{x1:x+bw/2,x2:x+slot-bw/2,y1:y2,y2:y2,stroke:'#D5BDE6','stroke-opacity':'.55','s"
+    & "troke-dasharray':'3 3'});var valueY=r.total||r.delta>=0?Math.max(11,Math.min(y1,y2)-6):Math.min(207,Math.max(y1,y2)+13);label(x,valueY,money(r.delta,!r.total),'gd-value',{fill:r.to"
+    & "tal?'#F8E7FF':color,'font-size':steps.length>9?'10':'12'},g);var name=short(r);var cat=label(x,219,name,'gd-cat',{},g);if(name.length>11&&slot<88){cat.setAttribute('font-size','8')"
+    & ";if(name==='British Columbia')cat.textContent='B. Columbia';}if(r.total)label(x,233,i===0?'OPENING':'CLOSING','gd-axis',{},g);g.addEventListener('mouseenter',function(e){show(e,r,g"
+    & ")});g.addEventListener('mousemove',function(e){show(e,r,g)});g.addEventListener('mouseleave',hide);g.addEventListener('focus',function(e){show(e,r,g)});g.addEventListener('blur',hi"
+    & "de);});"
+    & "var notes=source+' · '+previous+' → '+current;if(ordered.length>9)notes+=' · Top 7 + grouped remainder';if(rows.some(function(r){return r.missing}))notes+=' · Missing category peri"
+    & "ods treated as zero';text('.gd-note',notes);q('.gd-note').title=notes;"
+    & "}"
+    & "Array.from(root.querySelectorAll('.gd-btn')).forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.mode;Array.from(root.querySelectorAll('.gd-btn')).forEach(func"
+    & "tion(x){x.setAttribute('aria-pressed',String(x===b))});render();});});render();"
+    & "})();"
+
+RETURN
+    _CSS
+    & "<div class='gd-root' data-current='"
+    & _CurrentLabel
+    & "' data-previous='"
+    & _PreviousLabel
+    & "'><div class='gd-header'><div class='gd-heading'><div class='gd-title'>Deposit Growth Drivers</div><div class='gd-sub'>MONTHLY BALANCE MOVEMENT / CONTRIBUTION ANALYSIS</div></div><"
+    & "div class='gd-nav' role='group' aria-label='Growth driver dimension'><button type='button' class='gd-btn' data-mode='product' data-hc-suppress='all' aria-pressed='true'>Product</bu"
+    & "tton><button type='button' class='gd-btn' data-mode='segment' data-hc-suppress='all' aria-pressed='false'>Segment</button><button type='button' class='gd-btn' data-mode='province' "
+    & "data-hc-suppress='all' aria-pressed='false'>Province</button><button type='button' class='gd-btn' data-mode='branch' data-hc-suppress='all' aria-pressed='false'>Branch</button></di"
+    & "v><div class='gd-period'><small>REPORTING MONTH</small><b>"
+    & _CurrentLabel
+    & "</b></div></div><div class='gd-body'><div class='gd-chart'><div class='gd-charthead'><span class='gd-chartcaption'>Opening balance to closing balance</span><span class='gd-scale'><"
+    & "/span></div><svg class='gd-svg' viewBox='0 0 800 243' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Deposit balance waterfall'></svg><div class='gd-empty'></div><div cl"
+    & "ass='gd-tip'></div></div><div class='gd-side'><div class='gd-side-kicker'>NET MONTHLY MOVEMENT</div><div><div class='gd-net'>—</div><div class='gd-rate'>—</div></div><div class='gd"
+    & "-pair'><div><small>POSITIVE DRIVERS</small><b class='gd-pos' style='color:#66E2BA'>—</b></div><div><small>NEGATIVE DRIVERS</small><b class='gd-neg' style='color:#FF708E'>—</b></div"
+    & "></div><div class='gd-driver'><small>STRONGEST GROWTH</small><span class='gd-bestname'>—</span><b class='gd-bestval' style='color:#66E2BA'>—</b></div><div class='gd-driver'><small>"
+    & "STRONGEST DECLINE</small><span class='gd-worstname'>—</span><b class='gd-worstval' style='color:#FF708E'>—</b></div><div class='gd-count'></div></div></div><div class='gd-footer'><"
+    & "span class='gd-note'></span><div class='gd-legend'><span><i style='background:#C485E8'></i>Balance</span><span><i style='background:#66E2BA'></i>Increase</span><span><i style='back"
+    & "ground:#FF708E'></i>Decrease</span></div></div><div class='gd-hidden'>"
+    & _DataHTML
+    & "</div>"
+    & "<script type='text/javascript'>" & _JS & "</script>"
+    & "</div>"
