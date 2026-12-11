@@ -121,7 +121,8 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Demonstrate Deposit Intelligence Hub
 - [x] Demonstrate Branch Performance
 - [x] Prepare edited dashboard recordings
-- [ ] Capture high-resolution screenshots of all five demonstrated dashboard pages and the data model
+- [x] Collect screenshots of all five demonstrated dashboard pages and the data model
+- [ ] Obtain higher-resolution captures where needed for publication and optional tooltip/drill-down close-ups
 - [ ] Create the professional project cover image using an actual dashboard screenshot
 - [ ] Add dashboard screenshots and video links
 - [ ] Document selected DAX measures and SQL logic
