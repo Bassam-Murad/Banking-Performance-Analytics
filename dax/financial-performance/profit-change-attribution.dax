@@ -1,0 +1,153 @@
+F - Financial Profit Change Attribution HTML = 
+/* Financial Profit Change Attribution V3 | Contribution chart only | Responsive 555 x 534 reference
+   MoM, YoY, YTD vs prior YTD. Signed component movements reconcile to net profit.
+   Non-interest income = TotalRevenue - InterestIncome.
+   Expense columns assumed positive, gross revenue before interest expense.
+   Requires complete branch/segment/month coverage for comparisons.
+   Internal drill-down: driver > province > city > branch > segment.
+   JavaScript-enabled HTML Content required. */
+VAR _GeoFiltered =
+    ISCROSSFILTERED ( DimCustomer )
+VAR _CustomerBranches =
+    CALCULATETABLE ( VALUES ( DimCustomer[HomeBranchID] ), REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimSegment ) )
+VAR _Branches =
+    FILTER ( VALUES ( DimBranch[BranchID] ), NOT _GeoFiltered || CONTAINS ( _CustomerBranches, DimCustomer[HomeBranchID], DimBranch[BranchID] ) )
+VAR _Segments = VALUES ( DimSegment[Segment] )
+VAR _LatestSnapshot =
+    CALCULATE ( MAX ( FactFinancialMonthly[SnapshotDate] ), REMOVEFILTERS ( DimDate ),
+        REMOVEFILTERS ( FactFinancialMonthly[SnapshotDate] ),
+        KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+        KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) )
+VAR _SelectedDate = IF ( ISFILTERED ( DimDate ), MAX ( DimDate[Date] ), _LatestSnapshot )
+VAR _ReportMonth = IF ( NOT ISBLANK ( _SelectedDate ), EOMONTH ( _SelectedDate, 0 ) )
+VAR _ReportMonthText = IF ( ISBLANK ( _ReportMonth ), "N/A", FORMAT ( _ReportMonth, "MMM yyyy", "en-US" ) )
+VAR _Periods =
+    ADDCOLUMNS ( GENERATESERIES ( 0, 23, 1 ), "MonthEnd", IF ( NOT ISBLANK ( _ReportMonth ), EOMONTH ( _ReportMonth, -[Value] ) ) )
+VAR _Snapshots =
+    ADDCOLUMNS ( _Periods, "Snap",
+        VAR _End = [MonthEnd]
+        VAR _Start = IF ( NOT ISBLANK ( _End ), EOMONTH ( _End, -1 ) + 1 )
+        RETURN IF ( NOT ISBLANK ( _End ), CALCULATE ( MAX ( FactFinancialMonthly[SnapshotDate] ),
+            REMOVEFILTERS ( DimDate ),
+            FILTER ( ALL ( FactFinancialMonthly[SnapshotDate] ), FactFinancialMonthly[SnapshotDate] >= _Start && FactFinancialMonthly[SnapshotDate] < _End + 1 ),
+            KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+            KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ) )
+
+VAR _ScopedRows =
+    GENERATE (
+        FILTER ( _Snapshots, NOT ISBLANK ( [Snap] ) ),
+        VAR _Snap = [Snap]
+        RETURN
+            CALCULATETABLE (
+                SUMMARIZE (
+                    FactFinancialMonthly,
+                    FactFinancialMonthly[BranchID],
+                    FactFinancialMonthly[Segment],
+                    "F_rev", SUM ( FactFinancialMonthly[TotalRevenue] ),
+                    "F_interest", SUM ( FactFinancialMonthly[InterestIncome] ),
+
+                    "F_funding", SUM ( FactFinancialMonthly[InterestExpense] ),
+                    "F_opex", SUM ( FactFinancialMonthly[OperatingExpense] ),
+                    "F_provision", SUM ( FactFinancialMonthly[CreditLossProvision] ),
+                    "F_tax", SUM ( FactFinancialMonthly[TaxExpense] ),
+
+                    "F_profit", SUM ( FactFinancialMonthly[NetProfit] )
+                ),
+                REMOVEFILTERS ( DimDate ),
+                FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) )
+            )
+    )
+VAR _RowsWithGeography =
+    ADDCOLUMNS ( _ScopedRows,
+        "F_BranchName", VAR _ID = FactFinancialMonthly[BranchID] RETURN LOOKUPVALUE ( DimBranch[BranchName], DimBranch[BranchID], _ID ),
+        "F_Province", VAR _ID = FactFinancialMonthly[BranchID] RETURN LOOKUPVALUE ( DimBranch[Province], DimBranch[BranchID], _ID ),
+        "F_City", VAR _ID = FactFinancialMonthly[BranchID] RETURN LOOKUPVALUE ( DimBranch[City], DimBranch[BranchID], _ID )
+    )
+VAR _Data =
+    CONCATENATEX ( _RowsWithGeography,
+        "<i data-m='" & FORMAT ( [Value], "0", "en-US" ) & "'"
+        & " data-id='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( FactFinancialMonthly[BranchID] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+        & " data-segment='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( FactFinancialMonthly[Segment] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+        & " data-branch='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [F_BranchName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+        & " data-province='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [F_Province] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+        & " data-city='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [F_City] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+        & " data-rev='" & IF ( ISBLANK ( [F_rev] ), "", FORMAT ( [F_rev], "0.############", "en-US" ) ) & "'"
+        & " data-interest='" & IF ( ISBLANK ( [F_interest] ), "", FORMAT ( [F_interest], "0.############", "en-US" ) ) & "'"
+
+        & " data-funding='" & IF ( ISBLANK ( [F_funding] ), "", FORMAT ( [F_funding], "0.############", "en-US" ) ) & "'"
+        & " data-opex='" & IF ( ISBLANK ( [F_opex] ), "", FORMAT ( [F_opex], "0.############", "en-US" ) ) & "'"
+        & " data-provision='" & IF ( ISBLANK ( [F_provision] ), "", FORMAT ( [F_provision], "0.############", "en-US" ) ) & "'"
+        & " data-tax='" & IF ( ISBLANK ( [F_tax] ), "", FORMAT ( [F_tax], "0.############", "en-US" ) ) & "'"
+
+        & " data-profit='" & IF ( ISBLANK ( [F_profit] ), "", FORMAT ( [F_profit], "0.############", "en-US" ) ) & "'"
+        & "></i>", "", [Value], ASC
+    )
+VAR _CSS =
+    "<style>"
+    & ".fca{width:100%;height:100vh;position:relative;overflow:hidden;font-family:Segoe UI,Aptos,Arial,sans-serif;color:#f5e6fb;box-sizing:border-box}.fca *{box-sizing:border-box}.fca-inner{position:absolute;left:0;top:0;width:555px;height:534px;transform-origin:top left;display:flex;flex-direction:column;gap:8px;padding:13px 15px;border:1px solid #db63ff55;border-radius:15px;background:linear-gradient(135deg,rgba(54,26,73,.67),rgba(23,12,39,.55));overflow:hidden}.fca-head,.fca-toolbar,.fca-foot,.fca-charthead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}.fca-kicker{font-size:8px;letter-spacing:1.2px;font-weight:800;color:#c5a4d5}.fca-titleline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fca-title{font-size:21px;font-weight:750;margin:2px 6px 2px 0}.fca-sub,.fca-period{font-size:10px;color:#c5accf}.fca-report{text-align:right;white-space:nowrap}.fca-report span{display:block;font-size:8px;color:#c5a4d5;font-weight:700}.fca-report b{font-size:15px;color:#e6c6ff}.fca button{color:#e6d2ee;border:1px solid #db63ff40;border-radius:6px;padding:5px 9px;background:#362047;font:600 10px Segoe UI,Arial;cursor:pointer;white-space:nowrap}.fca button:hover,.fca button:focus-visible{border-color:#db63ff;color:white}.fca button[aria-pressed=true]{background:#8644ab;border-color:#db63ff99;color:white}.fca button:disabled{opacity:.35;cursor:default}.fca-controls{display:flex;gap:5px;align-items:center}.fca-main{display:flex;min-height:0;flex:1}.fca-chart{flex:1;width:100%}.fca-chart{border:1px solid #db63ff26;border-radius:11px;background:#db63ff08;padding:10px 12px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.fca-charthead b{display:block;font-size:12px;color:#f3ddff}.fca-charthead small{display:block;font-size:9px;color:#c5accf;margin-top:3px}.fca-legend{display:flex;gap:8px;white-space:nowrap;font-size:8px;color:#c8aed8}.fca-legend span{display:flex;align-items:center;gap:4px}.fca-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}.fca-plot{flex:1;min-height:0;margin-top:8px}.fca-plot svg{display:block;width:100%;height:100%;overflow:visible}.fca-bar{cursor:pointer;outline:none}.fca-bar:hover rect.mark,.fca-bar:focus-visible rect.mark{stroke:#f6e8ff;stroke-width:1.3;filter:brightness(1.2)}.fca-bar:hover text,.fca-bar:focus-visible text{fill:white}.fca-foot{font-size:9px;color:#bda4cf;min-height:22px}.fca-foot [data-note]{flex:1}.fca-tip{display:none;position:absolute;z-index:5;pointer-events:none;width:256px;border:1px solid #db63ff99;border-radius:10px;background:linear-gradient(135deg,#402453,#20112e);padding:10px 12px;font-size:10px;line-height:1.5;box-shadow:0 6px 20px #0006}.fca-tip strong{font-size:13px;color:#f5dcff}.fca-empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#c8aed8;font-size:13px}.fca-data{display:none!important}.fca-positive{color:#66e2ba!important}.fca-negative{color:#ff708e!important}.fca-neutral{color:#c8aed8!important}"
+    & ".fca-inner{padding:10px 11px;gap:7px}.fca-head{align-items:flex-start;gap:7px}.fca-head>div:first-child{min-width:0;flex:1}.fca-kicker{font-size:7.5px;letter-spacing:.8px}.fca-titleline{gap:4px;flex-wrap:wrap;margin:3px 0}.fca-title{font-size:16px;line-height:20px;margin:0 3px 0 0}.fca-head button{padding:4px 6px;font-size:9px}.fca-report{flex-shrink:0;padding-top:3px}.fca-report b{font-size:13px}.fca-report span{font-size:7px}.fca-sub{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fca-toolbar{flex-direction:column;align-items:stretch;gap:5px}.fca-toolbar .fca-controls{gap:4px;flex-wrap:wrap}.fca-toolbar button{flex:1 0 auto;padding:5px 6px;font-size:9.5px}.fca-period{font-size:10px;text-align:right;line-height:13px}.fca-chart{padding:9px 8px}.fca-charthead{gap:6px;align-items:flex-start}.fca-charthead>div:first-child{min-width:0;flex:1}.fca-charthead b{font-size:12px;line-height:15px}.fca-charthead small{font-size:9px;line-height:12px}.fca-legend{gap:5px;font-size:8px;flex-shrink:0;margin-top:3px}.fca-plot{margin-top:5px;min-height:0}.fca-foot{gap:5px;font-size:8px;line-height:11px;min-height:22px}.fca-foot [data-pageinfo]{white-space:nowrap}.fca-foot button{padding:3px 8px}.fca-tip{width:235px;max-width:calc(100% - 12px)}"
+    & "</style>"
+VAR _HTML =
+    "<div class='fca-inner'>"
+    & "<header class='fca-head'><div><div class='fca-kicker'>FINANCIAL INTELLIGENCE / EARNINGS ATTRIBUTION</div><div class='fca-titleline'><div class='fca-title'>Financial Profit Change Attribution</div><button data-home>« Overview</button><button data-back>‹ Back</button></div><div class='fca-sub' data-path>Financial drivers / Network</div></div><div class='fca-report'><span>REPORTING MONTH</span><b>__MONTH__</b></div></header>"
+    & "<div class='fca-toolbar'><div class='fca-controls'><button data-mode='mom' aria-pressed='true'>MoM</button><button data-mode='yoy' aria-pressed='false'>YoY</button><button data-mode='ytd' aria-pressed='false'>YTD</button></div><div class='fca-period' data-period></div></div>"
+    & "<div class='fca-main'><div class='fca-chart'><div class='fca-charthead'><div><b data-charttitle>Contribution to net profit movement</b><small data-chartsub>Click a driver to explore the geographic contribution</small></div><div class='fca-legend'><span><i style='background:#66E2BA'></i>Positive</span><span><i style='background:#FF708E'></i>Negative</span></div></div><div class='fca-plot' data-plot><div class='fca-empty'>Interactive chart requires JavaScript-enabled HTML Content.</div></div></div></div>"
+    & "<footer class='fca-foot'><span data-note></span><span data-pageinfo></span><div class='fca-controls'><button data-prev>‹</button><button data-next>›</button></div></footer><div class='fca-tip' role='tooltip'></div></div>"
+VAR _JS =
+    "(function(){"
+    & UNICHAR ( 10 ) & "var script=document.currentScript,root=script&&script.parentElement;if(!root||!root.classList.contains('fca')){var roots=document.querySelectorAll('.fca');root=roots[roots.length-1];}if(!root||root.dataset.ready==='1')return;root.dataset.ready='1';"
+    & UNICHAR ( 10 ) & "var inner=root.querySelector('.fca-inner'),q=s=>inner.querySelector(s),qa=s=>Array.from(inner.querySelectorAll(s)),plot=q('[data-plot]'),tip=q('.fca-tip');"
+    & UNICHAR ( 10 ) & "var keys=['rev','interest','funding','opex','provision','tax','profit'];"
+    & UNICHAR ( 10 ) & "function number(v){return v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v);}"
+    & UNICHAR ( 10 ) & "var data=Array.from(root.querySelectorAll('.fca-data i')).map(e=>{var d=e.dataset,r={m:Number(d.m),id:d.id,province:d.province||'Unknown',city:d.city||'Unknown',branch:d.branch||d.id,segment:d.segment||'Unknown'};keys.forEach(k=>r[k]=number(d[k]));return r;});"
+    & UNICHAR ( 10 ) & "var labels={interest:'Interest income',noninterest:'Non-interest income',funding:'Interest expense',opex:'Operating expense',provision:'Credit loss provision',tax:'Tax expense',residual:'Reconciliation adjustment'};"
+    & UNICHAR ( 10 ) & "var drivers=Object.keys(labels),mode='mom',driver=null,filters={},history=[],page=0,pageSize=8;"
+    & UNICHAR ( 10 ) & "var dateText=root.dataset.month,report=dateText?new Date(dateText+'T00:00:00Z'):null;"
+    & UNICHAR ( 10 ) & "function mon(offset){if(!report)return 'N/A';var d=new Date(Date.UTC(report.getUTCFullYear(),report.getUTCMonth()-offset,1));return new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).format(d).replace(' ',', ');}"
+    & UNICHAR ( 10 ) & "function periods(m){var n=report?report.getUTCMonth()+1:1,now=m==='ytd'?Array.from({length:n},(_,i)=>i):[0],prev=now.map(x=>x+(m==='mom'?1:12));return {now,prev};}"
+    & UNICHAR ( 10 ) & "function periodText(p){return p.length===1?mon(p[0]):mon(p[p.length-1])+' – '+mon(p[0]);}"
+    & UNICHAR ( 10 ) & "function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}"
+    & UNICHAR ( 10 ) & "function svg(tag,attrs,txt){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;return e;}"
+    & UNICHAR ( 10 ) & "var good='#66E2BA',bad='#FF708E',neutral='#C8AED8';"
+    & UNICHAR ( 10 ) & "function valid(v){return typeof v==='number'&&Number.isFinite(v);}"
+    & UNICHAR ( 10 ) & "function sub(a,b){return valid(a)&&valid(b)?a-b:null;}"
+    & UNICHAR ( 10 ) & "function neg(v){return valid(v)?-v:null;}"
+    & UNICHAR ( 10 ) & "function fmt(v,signed=false,compact=true){if(!valid(v))return 'N/A';var a=Math.abs(v),sign=v<0?'−':signed&&v>0?'+':'';if(compact&&a>=1e9)return sign+'$'+(a/1e9).toFixed(2)+'B';if(compact&&a>=1e6)return sign+'$'+(a/1e6).toFixed(2)+'M';if(compact&&a>=1e3)return sign+'$'+(a/1e3).toFixed(1)+'K';return sign+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2});}"
+    & UNICHAR ( 10 ) & "function pct(a,b){return valid(a)&&valid(b)&&b!==0?((a-b)/Math.abs(b)*100):null;}"
+    & UNICHAR ( 10 ) & "function pctText(v){return valid(v)?(v>0?'+':'')+v.toFixed(1)+'%':'N/A';}"
+    & UNICHAR ( 10 ) & "function color(v){return !valid(v)||v===0?neutral:v>0?good:bad;}"
+    & UNICHAR ( 10 ) & "function text(sel,value,c){var e=q(sel);e.textContent=value;e.style.color=c||'';}"
+    & UNICHAR ( 10 ) & "function scope(){return data.filter(r=>Object.entries(filters).every(([k,v])=>r[k]===v));}"
+    & UNICHAR ( 10 ) & "// Do not treat absent periods or blank financial values as zero."
+    & UNICHAR ( 10 ) & "// Compare the same set of branch/segment pairs; incomplete scope is explicitly unavailable."
+    & UNICHAR ( 10 ) & "function pair(r){return JSON.stringify([r.id,r.segment]);}"
+    & UNICHAR ( 10 ) & "function aggregate(rows,months,expected){var selected=rows.filter(r=>months.includes(r.m)),complete=months.every(m=>{var found=new Set(selected.filter(r=>r.m===m).map(pair));return expected.size>0&&Array.from(expected).every(k=>found.has(k));});var a={};keys.forEach(k=>a[k]=complete&&selected.length&&selected.every(r=>valid(r[k]))?selected.reduce((s,r)=>s+r[k],0):null);a.noninterest=sub(a.rev,a.interest);a.funding=neg(a.funding);a.opex=neg(a.opex);a.provision=neg(a.provision);a.tax=neg(a.tax);var known=['interest','noninterest','funding','opex','provision','tax'];a.residual=valid(a.profit)&&known.every(k=>valid(a[k]))?a.profit-known.reduce((s,k)=>s+a[k],0):null;return a;}"
+    & UNICHAR ( 10 ) & "function compare(rows,p){var expected=new Set(rows.filter(r=>p.now.includes(r.m)||p.prev.includes(r.m)).map(pair)),a=aggregate(rows,p.now,expected),b=aggregate(rows,p.prev,expected),delta={};drivers.forEach(k=>delta[k]=sub(a[k],b[k]));return {a,b,delta,net:sub(a.profit,b.profit)};}"
+    & UNICHAR ( 10 ) & "function nextDim(){return !('province' in filters)?'province':!('city' in filters)?'city':!('id' in filters)?'id':!('segment' in filters)?'segment':null;}"
+    & UNICHAR ( 10 ) & "function dimLabel(k){return k==='id'?'Branch':k?k[0].toUpperCase()+k.slice(1):'Segment';}"
+    & UNICHAR ( 10 ) & "function push(){history.push({driver,filters:Object.assign({},filters),page});page=0;}"
+    & UNICHAR ( 10 ) & "function selectDriver(k){push();driver=k;render();}"
+    & UNICHAR ( 10 ) & "function selectGroup(k,v){push();filters[k]=v;render();}"
+    & UNICHAR ( 10 ) & "function restore(){var s=history.pop();if(!s)return;driver=s.driver;filters=s.filters;page=s.page;render();}"
+    & UNICHAR ( 10 ) & "function hide(){tip.style.display='none';}"
+    & UNICHAR ( 10 ) & "function tooltip(e,d,p){tip.replaceChildren(el('strong','',d.label),el('div','',periodText(p.now)+': '+fmt(d.a,false,false)),el('div','',periodText(p.prev)+': '+fmt(d.b,false,false)),el('div','', 'Profit contribution: '+fmt(d.v,true,false)),el('div','',d.click?'Click to explore':'Selected breakdown'));tip.style.display='block';var ar=e.getBoundingClientRect(),rr=inner.getBoundingClientRect(),sx=rr.width/inner.offsetWidth||1,sy=rr.height/inner.offsetHeight||1;tip.style.left=Math.max(6,Math.min(inner.clientWidth-tip.offsetWidth-6,(ar.right-rr.left)/sx-tip.offsetWidth))+'px';tip.style.top=Math.max(6,Math.min(inner.clientHeight-tip.offsetHeight-6,(ar.bottom-rr.top)/sy+5))+'px';}"
+    & UNICHAR ( 10 ) & "function chart(items,p){plot.replaceChildren();if(!items.length){plot.append(el('div','fca-empty','No comparable data in this scope.'));return;}var W=Math.max(360,plot.clientWidth||512),H=Math.max(120,plot.clientHeight||340),left=Math.min(153,W*.30),right=W-87,mid=(left+right)/2,step=Math.min(48,(H-12)/items.length),top=(H-step*items.length)/2,limit=Math.max(1,...items.map(d=>valid(d.v)?Math.abs(d.v):0)),half=Math.max(5,(right-left)/2-5),s=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Signed profit change contributions'});plot.append(s);s.append(svg('line',{x1:mid,x2:mid,y1:Math.max(3,top),y2:Math.min(H-3,top+step*items.length),stroke:'#d8b5e5','stroke-dasharray':'4 4','stroke-opacity':'.55'}));items.forEach((d,i)=>{var y=top+i*step,c=color(d.v),w=valid(d.v)?Math.abs(d.v)/limit*half:0,x=valid(d.v)&&d.v<0?mid-w:mid,g=svg('g',{class:'fca-bar',role:d.click?'button':'group',tabindex:'0','aria-label':d.label+': '+fmt(d.v,true,false)}),label=svg('text',{x:5,y:y+step/2+4,fill:'#e5d1ef','font-size':11,'font-weight':650},d.label);g.append(svg('rect',{x:0,y:y+1,width:W,height:step-2,rx:5,fill:'#db63ff',opacity:'.04'}),label,svg('rect',{class:'mark',x,y:y+step*.23,width:Math.max(w,2),height:step*.54,rx:3,fill:c,'fill-opacity':valid(d.v)?'.85':'.28'}),svg('text',{x:W-5,y:y+step/2+4,'text-anchor':'end',fill:c,'font-size':11.5,'font-weight':750},fmt(d.v,true)));g.append(svg('rect',{x:0,y:y+1,width:W,height:step-2,fill:'transparent'}));g.addEventListener('mouseenter',()=>tooltip(g,d,p));g.addEventListener('mouseleave',hide);g.addEventListener('focus',()=>tooltip(g,d,p));g.addEventListener('blur',hide);if(d.click){g.addEventListener('click',d.click);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click();}});}s.append(g);if(label.getComputedTextLength()>left-12){var name=d.label;while(name.length>1&&label.getComputedTextLength()>left-12){name=name.slice(0,-1);label.textContent=name+'…';}}});}"
+    & UNICHAR ( 10 ) & "function render(){hide();var p=periods(mode),rows=scope(),c=compare(rows,p),a=c.a,b=c.b,d=c.delta,complete=drivers.every(k=>valid(d[k]));qa('[data-mode]').forEach(e=>{var m=e.dataset.mode,per=periods(m);e.textContent=m.toUpperCase()+' · '+periodText(per.now);e.setAttribute('aria-pressed',String(m===mode));});text('[data-period]',periodText(p.now)+' vs '+periodText(p.prev));q('[data-home]').disabled=!driver;q('[data-back]').disabled=!history.length;"
+    & UNICHAR ( 10 ) & "var path=Object.entries(filters).map(([k,v])=>k==='id'?((data.find(r=>r.id===v)||{}).branch||v):v),dim=nextDim(),items=[];text('[data-path]',!driver?'01 · FINANCIAL DRIVERS / Network':(dim?String(5-['province','city','id','segment'].indexOf(dim)+1):'06')+' · '+labels[driver]+' / '+(path.join(' › ')||'Network'));"
+    & UNICHAR ( 10 ) & "// The depth label is set directly from the filter hierarchy."
+    & UNICHAR ( 10 ) & "if(driver)text('[data-path]',String(Object.keys(filters).length+2).padStart(2,'0')+' · '+labels[driver]+' / '+(path.join(' › ')||'Network'));"
+    & UNICHAR ( 10 ) & "if(!driver){text('[data-charttitle]','Contribution to net profit movement');text('[data-chartsub]','Click a driver to explore province, city, branch and segment');items=drivers.map(k=>({label:labels[k],v:d[k],a:a[k],b:b[k],click:()=>selectDriver(k)}));}"
+    & UNICHAR ( 10 ) & "else{var groups=new Map();if(dim){rows.filter(r=>p.now.includes(r.m)||p.prev.includes(r.m)).forEach(r=>groups.set(r[dim],dim==='id'?r.branch:r[dim]));items=Array.from(groups).map(([v,label])=>{var t=compare(rows.filter(r=>r[dim]===v),p);return {label,v:t.delta[driver],a:t.a[driver],b:t.b[driver],click:()=>selectGroup(dim,v)};}).sort((x,y)=>(valid(y.v)?Math.abs(y.v):-1)-(valid(x.v)?Math.abs(x.v):-1)||x.label.localeCompare(y.label));}else{items=drivers.map(k=>({label:labels[k],v:d[k],a:a[k],b:b[k],click:null}));}text('[data-charttitle]',dim?labels[driver]+' · '+dimLabel(dim)+' contribution':'Selected segment · all financial drivers');text('[data-chartsub]',dim?'Ranked by absolute contribution · click a bar to drill down':'Use Back to return to the previous level');}"
+    & UNICHAR ( 10 ) & "var pages=Math.max(1,Math.ceil(items.length/pageSize));page=Math.min(page,pages-1);text('[data-pageinfo]',items.length?(page*pageSize+1)+'–'+Math.min((page+1)*pageSize,items.length)+' of '+items.length:'');q('[data-prev]').disabled=page===0;q('[data-next]').disabled=page>=pages-1;text('[data-note]',!complete?'Incomplete comparison · N/A denotes unavailable data.':'Signed contributions · expenses reduce profit · reconciliation is the unexplained residual.');chart(items.slice(page*pageSize,(page+1)*pageSize),p);}"
+    & UNICHAR ( 10 ) & "qa('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;page=0;render();}));q('[data-home]').addEventListener('click',()=>{driver=null;filters={};history=[];page=0;render();});q('[data-back]').addEventListener('click',restore);q('[data-prev]').addEventListener('click',()=>{page--;render();});q('[data-next]').addEventListener('click',()=>{page++;render();});"
+    & UNICHAR ( 10 ) & "var lastSize='';function resize(){if(!root.isConnected)return;var rect=root.getBoundingClientRect(),vh=document.documentElement.clientHeight||window.innerHeight,h0=Math.max(0,vh-Math.max(0,rect.top));if(h0>0&&Math.abs(root.clientHeight-h0)>1)root.style.height=h0+'px';var w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;var scale=Math.min(w/555,h/534);inner.style.width=w/scale+'px';inner.style.height=h/scale+'px';inner.style.transform='scale('+scale+')';var size=w+'x'+h;if(size!==lastSize){lastSize=size;render();}hide();}"
+    & UNICHAR ( 10 ) & "resize();if(!lastSize)render();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(root);window.addEventListener('resize',resize);"
+    & UNICHAR ( 10 ) & "})();"
+RETURN
+    _CSS
+    & "<div class='fca' data-month='" & IF ( ISBLANK ( _ReportMonth ), "", FORMAT ( _ReportMonth, "yyyy-MM-dd", "en-US" ) ) & "'>"
+    & SUBSTITUTE ( _HTML, "__MONTH__", _ReportMonthText )
+    & "<div class='fca-data' aria-hidden='true'>" & _Data & "</div>"
+    & "<script type='text/javascript'>" & _JS & "</script></div>"
