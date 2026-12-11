@@ -18,7 +18,7 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
 
-The gallery below presents the five demonstrated analytical pages. All eight portfolio images are stored under `Banking_GitHub_Assets/assets/`; video demonstrations will be added separately.
+The gallery below presents the five demonstrated analytical pages. All eight portfolio images are stored under `Banking_GitHub_Assets/assets/`; the dashboard video is linked below.
 
 ## Business objectives
 
@@ -81,9 +81,15 @@ Comparative branch rankings, transaction channel performance and branch performa
 
 ## Video demonstration
 
-Two edited recordings of the original Power BI report are prepared: a **1:43 highlights edition** for LinkedIn and a **2:44 extended edition** for the portfolio. Both demonstrate real report interactions using synthetic data. The edited recordings are not report performance benchmarks.
+Explore the five analytical pages of the original Power BI report, including interactive filters, drill-downs, custom tooltips and advanced visualizations.
 
-[Video demonstration details](demo/README.md) — MP4 upload pending.
+[![Watch the Banking Performance Analytics video](Banking_GitHub_Assets/assets/cover.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/demo/Banking_Performance_Analytics.mp4)
+
+**[Watch Banking Performance Analytics (MP4)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/demo/Banking_Performance_Analytics.mp4)** · 22.07 MB
+
+[Video demonstration details](demo/README.md)
+
+The recording uses synthetic data and has been edited for presentation; it is not a report performance benchmark.
 
 ## Advanced report features
 
@@ -194,7 +200,7 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Prepare README dashboard gallery and technical image references
 - [x] Upload cover and seven screenshots and verify repository image paths
 - [ ] Visually confirm gallery rendering in GitHub
-- [ ] Add video links
+- [x] Upload and link the dashboard demonstration video
 - [ ] Upload synthetic Excel source datasets (.xlsx) under data/
 - [ ] Upload shareable Power BI Desktop report (.pbix) under dashboard/
 - [ ] Document data source paths, refresh instructions and data dictionary
