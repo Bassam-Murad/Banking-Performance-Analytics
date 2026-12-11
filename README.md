@@ -201,8 +201,10 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Prepare seven standardized dashboard and technical screenshots
 - [x] Prepare README dashboard gallery and technical image references
 - [x] Upload cover and seven screenshots and verify repository image paths
-- [ ] Visually confirm gallery rendering in GitHub
-- [x] Upload and link the dashboard demonstration video
+- [ ] Resolve image preview issue and verify all eight images render in a browser
+- [x] Upload and link the dashboard demonstration video (download available)
+- [ ] Build a GitHub Pages portfolio website with an online MP4 player and a full-size image gallery (no downloads required)
+- [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
 - [ ] Upload synthetic Excel source datasets (.xlsx) under data/
 - [ ] Upload shareable Power BI Desktop report (.pbix) under dashboard/
 - [ ] Document data source paths, refresh instructions and data dictionary
