@@ -1,0 +1,264 @@
+F - Financial Performance KPIs HTML = 
+/* Financial Performance | five executive KPIs | Purple glass
+   Monthly financial flows from FactFinancialMonthly.
+   Base layout 1060 x 158; width follows the HTML visual.
+   TotalRevenue assumed gross of InterestExpense; costs assumed positive.
+   CIR = OperatingExpense / (TotalRevenue - InterestExpense).
+   Annualized ROE = 12 * NetProfit / AverageEquity (monthly run rate).
+   Missing snapshots and invalid denominators display N/A.
+*/
+VAR _GeoFiltered =
+    ISCROSSFILTERED ( DimCustomer )
+VAR _CustomerBranches =
+    CALCULATETABLE ( VALUES ( DimCustomer[HomeBranchID] ), REMOVEFILTERS ( DimDate ), REMOVEFILTERS ( DimSegment ) )
+VAR _Branches =
+    FILTER ( VALUES ( DimBranch[BranchID] ), NOT _GeoFiltered || CONTAINS ( _CustomerBranches, DimCustomer[HomeBranchID], DimBranch[BranchID] ) )
+VAR _Segments = VALUES ( DimSegment[Segment] )
+VAR _LatestSnapshot =
+    CALCULATE ( MAX ( FactFinancialMonthly[SnapshotDate] ), REMOVEFILTERS ( DimDate ),
+        REMOVEFILTERS ( FactFinancialMonthly[SnapshotDate] ),
+        KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+        KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) )
+VAR _SelectedDate = IF ( ISFILTERED ( DimDate ), MAX ( DimDate[Date] ), _LatestSnapshot )
+VAR _ReportMonth = IF ( NOT ISBLANK ( _SelectedDate ), EOMONTH ( _SelectedDate, 0 ) )
+VAR _ReportMonthText = IF ( ISBLANK ( _ReportMonth ), "N/A", FORMAT ( _ReportMonth, "MMM yyyy", "en-US" ) )
+VAR _PreviousMonthText = IF ( ISBLANK ( _ReportMonth ), "N/A", FORMAT ( EOMONTH ( _ReportMonth, -1 ), "MMM yyyy", "en-US" ) )
+VAR _YearMonthText = IF ( ISBLANK ( _ReportMonth ), "N/A", FORMAT ( EOMONTH ( _ReportMonth, -12 ), "MMM yyyy", "en-US" ) )
+VAR _Periods =
+    ADDCOLUMNS ( GENERATESERIES ( 0, 12, 1 ), "MonthEnd", IF ( NOT ISBLANK ( _ReportMonth ), EOMONTH ( _ReportMonth, -[Value] ) ) )
+VAR _Snapshots =
+    ADDCOLUMNS ( _Periods, "Snap",
+        VAR _End = [MonthEnd]
+        VAR _Start = IF ( NOT ISBLANK ( _End ), EOMONTH ( _End, -1 ) + 1 )
+        RETURN IF ( NOT ISBLANK ( _End ), CALCULATE ( MAX ( FactFinancialMonthly[SnapshotDate] ),
+            REMOVEFILTERS ( DimDate ),
+            FILTER ( ALL ( FactFinancialMonthly[SnapshotDate] ), FactFinancialMonthly[SnapshotDate] >= _Start && FactFinancialMonthly[SnapshotDate] < _End + 1 ),
+            KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+            KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ) )
+
+VAR _Financial =
+    ADDCOLUMNS ( _Snapshots,
+        "Rev",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[TotalRevenue] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Interest",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[InterestIncome] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Fee",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[FeeIncome] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Other",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[OtherIncome] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Funding",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[InterestExpense] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Opex",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[OperatingExpense] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Provision",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[CreditLossProvision] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Tax",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[TaxExpense] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "PBT",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[ProfitBeforeTax] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Profit",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[NetProfit] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) ),
+        "Equity",
+            VAR _Snap = [Snap]
+            RETURN IF ( NOT ISBLANK ( _Snap ), CALCULATE ( SUM ( FactFinancialMonthly[AverageEquity] ),
+                REMOVEFILTERS ( DimDate ), FactFinancialMonthly[SnapshotDate] = _Snap,
+                KEEPFILTERS ( TREATAS ( _Branches, FactFinancialMonthly[BranchID] ) ),
+                KEEPFILTERS ( TREATAS ( _Segments, FactFinancialMonthly[Segment] ) ) ) )
+    )
+VAR _Derived =
+    ADDCOLUMNS ( _Financial,
+        "NII", IF ( NOT ISBLANK ( [Interest] ) && NOT ISBLANK ( [Funding] ), [Interest] - [Funding] ),
+        "NetOperatingIncome", IF ( NOT ISBLANK ( [Rev] ) && NOT ISBLANK ( [Funding] ), [Rev] - [Funding] ),
+        "CIR", IF ( NOT ISBLANK ( [Rev] ) && NOT ISBLANK ( [Funding] ) && NOT ISBLANK ( [Opex] ) && [Rev] - [Funding] > 0, DIVIDE ( [Opex], [Rev] - [Funding] ) ),
+        "ROE", IF ( NOT ISBLANK ( [Profit] ) && [Equity] > 0, DIVIDE ( 12 * [Profit], [Equity] ) )
+    )
+VAR _RevNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Rev] )
+VAR _RevPrev = MAXX ( FILTER ( _Derived, [Value] = 1 ), [Rev] )
+VAR _RevYear = MAXX ( FILTER ( _Derived, [Value] = 12 ), [Rev] )
+VAR _InterestNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Interest] )
+VAR _FeeNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Fee] )
+VAR _OtherNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Other] )
+VAR _FundingNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Funding] )
+VAR _OpexNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Opex] )
+VAR _ProvisionNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Provision] )
+VAR _TaxNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Tax] )
+VAR _PBTNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [PBT] )
+VAR _ProfitNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Profit] )
+VAR _ProfitPrev = MAXX ( FILTER ( _Derived, [Value] = 1 ), [Profit] )
+VAR _ProfitYear = MAXX ( FILTER ( _Derived, [Value] = 12 ), [Profit] )
+VAR _EquityNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [Equity] )
+VAR _NIINow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [NII] )
+VAR _NIIPrev = MAXX ( FILTER ( _Derived, [Value] = 1 ), [NII] )
+VAR _NIIYear = MAXX ( FILTER ( _Derived, [Value] = 12 ), [NII] )
+VAR _NetOperatingIncomeNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [NetOperatingIncome] )
+VAR _CIRNow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [CIR] )
+VAR _CIRPrev = MAXX ( FILTER ( _Derived, [Value] = 1 ), [CIR] )
+VAR _CIRYear = MAXX ( FILTER ( _Derived, [Value] = 12 ), [CIR] )
+VAR _ROENow = MAXX ( FILTER ( _Derived, [Value] = 0 ), [ROE] )
+VAR _ROEPrev = MAXX ( FILTER ( _Derived, [Value] = 1 ), [ROE] )
+VAR _ROEYear = MAXX ( FILTER ( _Derived, [Value] = 12 ), [ROE] )
+VAR _RevNowText = IF ( ISBLANK ( _RevNow ), "N/A", SWITCH ( TRUE (), ABS ( _RevNow ) >= 1000000000, FORMAT ( _RevNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _RevNow ) >= 1000000, FORMAT ( _RevNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _RevNow ) >= 1000, FORMAT ( _RevNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _RevNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _RevPrevText = IF ( ISBLANK ( _RevPrev ), "N/A", SWITCH ( TRUE (), ABS ( _RevPrev ) >= 1000000000, FORMAT ( _RevPrev / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _RevPrev ) >= 1000000, FORMAT ( _RevPrev / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _RevPrev ) >= 1000, FORMAT ( _RevPrev / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _RevPrev, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _RevYearText = IF ( ISBLANK ( _RevYear ), "N/A", SWITCH ( TRUE (), ABS ( _RevYear ) >= 1000000000, FORMAT ( _RevYear / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _RevYear ) >= 1000000, FORMAT ( _RevYear / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _RevYear ) >= 1000, FORMAT ( _RevYear / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _RevYear, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _InterestNowText = IF ( ISBLANK ( _InterestNow ), "N/A", SWITCH ( TRUE (), ABS ( _InterestNow ) >= 1000000000, FORMAT ( _InterestNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _InterestNow ) >= 1000000, FORMAT ( _InterestNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _InterestNow ) >= 1000, FORMAT ( _InterestNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _InterestNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _FeeNowText = IF ( ISBLANK ( _FeeNow ), "N/A", SWITCH ( TRUE (), ABS ( _FeeNow ) >= 1000000000, FORMAT ( _FeeNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _FeeNow ) >= 1000000, FORMAT ( _FeeNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _FeeNow ) >= 1000, FORMAT ( _FeeNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _FeeNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _OtherNowText = IF ( ISBLANK ( _OtherNow ), "N/A", SWITCH ( TRUE (), ABS ( _OtherNow ) >= 1000000000, FORMAT ( _OtherNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _OtherNow ) >= 1000000, FORMAT ( _OtherNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _OtherNow ) >= 1000, FORMAT ( _OtherNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _OtherNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _FundingNowText = IF ( ISBLANK ( _FundingNow ), "N/A", SWITCH ( TRUE (), ABS ( _FundingNow ) >= 1000000000, FORMAT ( _FundingNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _FundingNow ) >= 1000000, FORMAT ( _FundingNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _FundingNow ) >= 1000, FORMAT ( _FundingNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _FundingNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _OpexNowText = IF ( ISBLANK ( _OpexNow ), "N/A", SWITCH ( TRUE (), ABS ( _OpexNow ) >= 1000000000, FORMAT ( _OpexNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _OpexNow ) >= 1000000, FORMAT ( _OpexNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _OpexNow ) >= 1000, FORMAT ( _OpexNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _OpexNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _ProvisionNowText = IF ( ISBLANK ( _ProvisionNow ), "N/A", SWITCH ( TRUE (), ABS ( _ProvisionNow ) >= 1000000000, FORMAT ( _ProvisionNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _ProvisionNow ) >= 1000000, FORMAT ( _ProvisionNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _ProvisionNow ) >= 1000, FORMAT ( _ProvisionNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _ProvisionNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _TaxNowText = IF ( ISBLANK ( _TaxNow ), "N/A", SWITCH ( TRUE (), ABS ( _TaxNow ) >= 1000000000, FORMAT ( _TaxNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _TaxNow ) >= 1000000, FORMAT ( _TaxNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _TaxNow ) >= 1000, FORMAT ( _TaxNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _TaxNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _PBTNowText = IF ( ISBLANK ( _PBTNow ), "N/A", SWITCH ( TRUE (), ABS ( _PBTNow ) >= 1000000000, FORMAT ( _PBTNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _PBTNow ) >= 1000000, FORMAT ( _PBTNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _PBTNow ) >= 1000, FORMAT ( _PBTNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _PBTNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _ProfitNowText = IF ( ISBLANK ( _ProfitNow ), "N/A", SWITCH ( TRUE (), ABS ( _ProfitNow ) >= 1000000000, FORMAT ( _ProfitNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _ProfitNow ) >= 1000000, FORMAT ( _ProfitNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _ProfitNow ) >= 1000, FORMAT ( _ProfitNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _ProfitNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _ProfitPrevText = IF ( ISBLANK ( _ProfitPrev ), "N/A", SWITCH ( TRUE (), ABS ( _ProfitPrev ) >= 1000000000, FORMAT ( _ProfitPrev / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _ProfitPrev ) >= 1000000, FORMAT ( _ProfitPrev / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _ProfitPrev ) >= 1000, FORMAT ( _ProfitPrev / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _ProfitPrev, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _ProfitYearText = IF ( ISBLANK ( _ProfitYear ), "N/A", SWITCH ( TRUE (), ABS ( _ProfitYear ) >= 1000000000, FORMAT ( _ProfitYear / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _ProfitYear ) >= 1000000, FORMAT ( _ProfitYear / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _ProfitYear ) >= 1000, FORMAT ( _ProfitYear / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _ProfitYear, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _EquityNowText = IF ( ISBLANK ( _EquityNow ), "N/A", SWITCH ( TRUE (), ABS ( _EquityNow ) >= 1000000000, FORMAT ( _EquityNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _EquityNow ) >= 1000000, FORMAT ( _EquityNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _EquityNow ) >= 1000, FORMAT ( _EquityNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _EquityNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _NIINowText = IF ( ISBLANK ( _NIINow ), "N/A", SWITCH ( TRUE (), ABS ( _NIINow ) >= 1000000000, FORMAT ( _NIINow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _NIINow ) >= 1000000, FORMAT ( _NIINow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _NIINow ) >= 1000, FORMAT ( _NIINow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _NIINow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _NIIPrevText = IF ( ISBLANK ( _NIIPrev ), "N/A", SWITCH ( TRUE (), ABS ( _NIIPrev ) >= 1000000000, FORMAT ( _NIIPrev / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _NIIPrev ) >= 1000000, FORMAT ( _NIIPrev / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _NIIPrev ) >= 1000, FORMAT ( _NIIPrev / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _NIIPrev, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _NIIYearText = IF ( ISBLANK ( _NIIYear ), "N/A", SWITCH ( TRUE (), ABS ( _NIIYear ) >= 1000000000, FORMAT ( _NIIYear / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _NIIYear ) >= 1000000, FORMAT ( _NIIYear / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _NIIYear ) >= 1000, FORMAT ( _NIIYear / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _NIIYear, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _NetOperatingIncomeNowText = IF ( ISBLANK ( _NetOperatingIncomeNow ), "N/A", SWITCH ( TRUE (), ABS ( _NetOperatingIncomeNow ) >= 1000000000, FORMAT ( _NetOperatingIncomeNow / 1000000000, "$0.00B;-$0.00B;$0", "en-US" ), ABS ( _NetOperatingIncomeNow ) >= 1000000, FORMAT ( _NetOperatingIncomeNow / 1000000, "$0.00M;-$0.00M;$0", "en-US" ), ABS ( _NetOperatingIncomeNow ) >= 1000, FORMAT ( _NetOperatingIncomeNow / 1000, "$0.0K;-$0.0K;$0", "en-US" ), FORMAT ( _NetOperatingIncomeNow, "$#,##0;-$#,##0;$0", "en-US" ) ) )
+VAR _CIRNowText = IF ( ISBLANK ( _CIRNow ), "N/A", FORMAT ( _CIRNow, "0.0%", "en-US" ) )
+VAR _CIRPrevText = IF ( ISBLANK ( _CIRPrev ), "N/A", FORMAT ( _CIRPrev, "0.0%", "en-US" ) )
+VAR _CIRYearText = IF ( ISBLANK ( _CIRYear ), "N/A", FORMAT ( _CIRYear, "0.0%", "en-US" ) )
+VAR _ROENowText = IF ( ISBLANK ( _ROENow ), "N/A", FORMAT ( _ROENow, "0.0%", "en-US" ) )
+VAR _ROEPrevText = IF ( ISBLANK ( _ROEPrev ), "N/A", FORMAT ( _ROEPrev, "0.0%", "en-US" ) )
+VAR _ROEYearText = IF ( ISBLANK ( _ROEYear ), "N/A", FORMAT ( _ROEYear, "0.0%", "en-US" ) )
+VAR _RevMoM = IF ( NOT ISBLANK ( _RevNow ) && NOT ISBLANK ( _RevPrev ), DIVIDE ( _RevNow - _RevPrev, ABS ( _RevPrev ) ) )
+VAR _RevMoMText = IF ( ISBLANK ( _RevMoM ), "N/A", FORMAT ( _RevMoM, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _RevYoY = IF ( NOT ISBLANK ( _RevNow ) && NOT ISBLANK ( _RevYear ), DIVIDE ( _RevNow - _RevYear, ABS ( _RevYear ) ) )
+VAR _RevYoYText = IF ( ISBLANK ( _RevYoY ), "N/A", FORMAT ( _RevYoY, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _RevColor = SWITCH ( TRUE (), ISBLANK ( _RevMoM ) || _RevMoM = 0, "#BDA9CB", _RevMoM > 0, "#66E2BA", "#FF708E" )
+VAR _NIIMoM = IF ( NOT ISBLANK ( _NIINow ) && NOT ISBLANK ( _NIIPrev ), DIVIDE ( _NIINow - _NIIPrev, ABS ( _NIIPrev ) ) )
+VAR _NIIMoMText = IF ( ISBLANK ( _NIIMoM ), "N/A", FORMAT ( _NIIMoM, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _NIIYoY = IF ( NOT ISBLANK ( _NIINow ) && NOT ISBLANK ( _NIIYear ), DIVIDE ( _NIINow - _NIIYear, ABS ( _NIIYear ) ) )
+VAR _NIIYoYText = IF ( ISBLANK ( _NIIYoY ), "N/A", FORMAT ( _NIIYoY, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _NIIColor = SWITCH ( TRUE (), ISBLANK ( _NIIMoM ) || _NIIMoM = 0, "#BDA9CB", _NIIMoM > 0, "#66E2BA", "#FF708E" )
+VAR _ProfitMoM = IF ( NOT ISBLANK ( _ProfitNow ) && NOT ISBLANK ( _ProfitPrev ), DIVIDE ( _ProfitNow - _ProfitPrev, ABS ( _ProfitPrev ) ) )
+VAR _ProfitMoMText = IF ( ISBLANK ( _ProfitMoM ), "N/A", FORMAT ( _ProfitMoM, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _ProfitYoY = IF ( NOT ISBLANK ( _ProfitNow ) && NOT ISBLANK ( _ProfitYear ), DIVIDE ( _ProfitNow - _ProfitYear, ABS ( _ProfitYear ) ) )
+VAR _ProfitYoYText = IF ( ISBLANK ( _ProfitYoY ), "N/A", FORMAT ( _ProfitYoY, "+0.0%;-0.0%;0.0%", "en-US" ) )
+VAR _ProfitColor = SWITCH ( TRUE (), ISBLANK ( _ProfitMoM ) || _ProfitMoM = 0, "#BDA9CB", _ProfitMoM > 0, "#66E2BA", "#FF708E" )
+VAR _CIRMoM = IF ( NOT ISBLANK ( _CIRNow ) && NOT ISBLANK ( _CIRPrev ), (_CIRNow - _CIRPrev) * 100 )
+VAR _CIRMoMText = IF ( ISBLANK ( _CIRMoM ), "N/A", FORMAT ( _CIRMoM, "+0.0;-0.0;0.0", "en-US" ) & " pp" )
+VAR _CIRYoY = IF ( NOT ISBLANK ( _CIRNow ) && NOT ISBLANK ( _CIRYear ), (_CIRNow - _CIRYear) * 100 )
+VAR _CIRYoYText = IF ( ISBLANK ( _CIRYoY ), "N/A", FORMAT ( _CIRYoY, "+0.0;-0.0;0.0", "en-US" ) & " pp" )
+VAR _CIRColor = SWITCH ( TRUE (), ISBLANK ( _CIRMoM ) || _CIRMoM = 0, "#BDA9CB", _CIRMoM < 0, "#66E2BA", "#FF708E" )
+VAR _ROEMoM = IF ( NOT ISBLANK ( _ROENow ) && NOT ISBLANK ( _ROEPrev ), (_ROENow - _ROEPrev) * 100 )
+VAR _ROEMoMText = IF ( ISBLANK ( _ROEMoM ), "N/A", FORMAT ( _ROEMoM, "+0.0;-0.0;0.0", "en-US" ) & " pp" )
+VAR _ROEYoY = IF ( NOT ISBLANK ( _ROENow ) && NOT ISBLANK ( _ROEYear ), (_ROENow - _ROEYear) * 100 )
+VAR _ROEYoYText = IF ( ISBLANK ( _ROEYoY ), "N/A", FORMAT ( _ROEYoY, "+0.0;-0.0;0.0", "en-US" ) & " pp" )
+VAR _ROEColor = SWITCH ( TRUE (), ISBLANK ( _ROEMoM ) || _ROEMoM = 0, "#BDA9CB", _ROEMoM > 0, "#66E2BA", "#FF708E" )
+VAR _RevTrend = FILTER ( _Derived, [Value] <= 5 && NOT ISBLANK ( [Rev] ) )
+VAR _RevMax = MAXX ( _RevTrend, ABS ( [Rev] ) )
+VAR _RevSpark =
+    CONCATENATEX ( FILTER ( _Derived, [Value] <= 5 ),
+        VAR _V = [Rev]
+        VAR _X = ( 5 - [Value] ) * 29 + 4
+        VAR _Bar = IF ( NOT ISBLANK ( _V ), MAX ( 1, 13 * DIVIDE ( ABS ( _V ), _RevMax, 0 ) ), 0 )
+        VAR _Y = IF ( _V < 0, 15, 15 - _Bar )
+        VAR _Color = IF ( _V < 0, "#FF708E", IF ( [Value] = 0, "#DB63FF", "#A991FF" ) )
+        RETURN IF ( ISBLANK ( _V ), "<line x1='" & FORMAT ( _X, "0", "en-US" ) & "' x2='" & FORMAT ( _X + 18, "0", "en-US" ) & "' y1='15' y2='15' stroke='#7D698E' stroke-dasharray='2 2'/>",
+            "<rect x='" & FORMAT ( _X, "0", "en-US" ) & "' y='" & FORMAT ( _Y, "0.0", "en-US" ) & "' width='18' height='" & FORMAT ( _Bar, "0.0", "en-US" ) & "' rx='2' fill='" & _Color & "' opacity='" & IF ( [Value] = 0, "1", ".72" ) & "'/>") , "", [Value], DESC )
+VAR _NIITrend = FILTER ( _Derived, [Value] <= 5 && NOT ISBLANK ( [NII] ) )
+VAR _NIIMax = MAXX ( _NIITrend, ABS ( [NII] ) )
+VAR _NIISpark =
+    CONCATENATEX ( FILTER ( _Derived, [Value] <= 5 ),
+        VAR _V = [NII]
+        VAR _X = ( 5 - [Value] ) * 29 + 4
+        VAR _Bar = IF ( NOT ISBLANK ( _V ), MAX ( 1, 13 * DIVIDE ( ABS ( _V ), _NIIMax, 0 ) ), 0 )
+        VAR _Y = IF ( _V < 0, 15, 15 - _Bar )
+        VAR _Color = IF ( _V < 0, "#FF708E", IF ( [Value] = 0, "#DB63FF", "#A991FF" ) )
+        RETURN IF ( ISBLANK ( _V ), "<line x1='" & FORMAT ( _X, "0", "en-US" ) & "' x2='" & FORMAT ( _X + 18, "0", "en-US" ) & "' y1='15' y2='15' stroke='#7D698E' stroke-dasharray='2 2'/>",
+            "<rect x='" & FORMAT ( _X, "0", "en-US" ) & "' y='" & FORMAT ( _Y, "0.0", "en-US" ) & "' width='18' height='" & FORMAT ( _Bar, "0.0", "en-US" ) & "' rx='2' fill='" & _Color & "' opacity='" & IF ( [Value] = 0, "1", ".72" ) & "'/>") , "", [Value], DESC )
+VAR _ProfitTrend = FILTER ( _Derived, [Value] <= 5 && NOT ISBLANK ( [Profit] ) )
+VAR _ProfitMax = MAXX ( _ProfitTrend, ABS ( [Profit] ) )
+VAR _ProfitSpark =
+    CONCATENATEX ( FILTER ( _Derived, [Value] <= 5 ),
+        VAR _V = [Profit]
+        VAR _X = ( 5 - [Value] ) * 29 + 4
+        VAR _Bar = IF ( NOT ISBLANK ( _V ), MAX ( 1, 13 * DIVIDE ( ABS ( _V ), _ProfitMax, 0 ) ), 0 )
+        VAR _Y = IF ( _V < 0, 15, 15 - _Bar )
+        VAR _Color = IF ( _V < 0, "#FF708E", IF ( [Value] = 0, "#DB63FF", "#A991FF" ) )
+        RETURN IF ( ISBLANK ( _V ), "<line x1='" & FORMAT ( _X, "0", "en-US" ) & "' x2='" & FORMAT ( _X + 18, "0", "en-US" ) & "' y1='15' y2='15' stroke='#7D698E' stroke-dasharray='2 2'/>",
+            "<rect x='" & FORMAT ( _X, "0", "en-US" ) & "' y='" & FORMAT ( _Y, "0.0", "en-US" ) & "' width='18' height='" & FORMAT ( _Bar, "0.0", "en-US" ) & "' rx='2' fill='" & _Color & "' opacity='" & IF ( [Value] = 0, "1", ".72" ) & "'/>") , "", [Value], DESC )
+VAR _CIRTrend = FILTER ( _Derived, [Value] <= 5 && NOT ISBLANK ( [CIR] ) )
+VAR _CIRMax = MAXX ( _CIRTrend, ABS ( [CIR] ) )
+VAR _CIRSpark =
+    CONCATENATEX ( FILTER ( _Derived, [Value] <= 5 ),
+        VAR _V = [CIR]
+        VAR _X = ( 5 - [Value] ) * 29 + 4
+        VAR _Bar = IF ( NOT ISBLANK ( _V ), MAX ( 1, 13 * DIVIDE ( ABS ( _V ), _CIRMax, 0 ) ), 0 )
+        VAR _Y = IF ( _V < 0, 15, 15 - _Bar )
+        VAR _Color = IF ( _V < 0, "#FF708E", IF ( [Value] = 0, "#DB63FF", "#A991FF" ) )
+        RETURN IF ( ISBLANK ( _V ), "<line x1='" & FORMAT ( _X, "0", "en-US" ) & "' x2='" & FORMAT ( _X + 18, "0", "en-US" ) & "' y1='15' y2='15' stroke='#7D698E' stroke-dasharray='2 2'/>",
+            "<rect x='" & FORMAT ( _X, "0", "en-US" ) & "' y='" & FORMAT ( _Y, "0.0", "en-US" ) & "' width='18' height='" & FORMAT ( _Bar, "0.0", "en-US" ) & "' rx='2' fill='" & _Color & "' opacity='" & IF ( [Value] = 0, "1", ".72" ) & "'/>") , "", [Value], DESC )
+VAR _ROETrend = FILTER ( _Derived, [Value] <= 5 && NOT ISBLANK ( [ROE] ) )
+VAR _ROEMax = MAXX ( _ROETrend, ABS ( [ROE] ) )
+VAR _ROESpark =
+    CONCATENATEX ( FILTER ( _Derived, [Value] <= 5 ),
+        VAR _V = [ROE]
+        VAR _X = ( 5 - [Value] ) * 29 + 4
+        VAR _Bar = IF ( NOT ISBLANK ( _V ), MAX ( 1, 13 * DIVIDE ( ABS ( _V ), _ROEMax, 0 ) ), 0 )
+        VAR _Y = IF ( _V < 0, 15, 15 - _Bar )
+        VAR _Color = IF ( _V < 0, "#FF708E", IF ( [Value] = 0, "#DB63FF", "#A991FF" ) )
+        RETURN IF ( ISBLANK ( _V ), "<line x1='" & FORMAT ( _X, "0", "en-US" ) & "' x2='" & FORMAT ( _X + 18, "0", "en-US" ) & "' y1='15' y2='15' stroke='#7D698E' stroke-dasharray='2 2'/>",
+            "<rect x='" & FORMAT ( _X, "0", "en-US" ) & "' y='" & FORMAT ( _Y, "0.0", "en-US" ) & "' width='18' height='" & FORMAT ( _Bar, "0.0", "en-US" ) & "' rx='2' fill='" & _Color & "' opacity='" & IF ( [Value] = 0, "1", ".72" ) & "'/>") , "", [Value], DESC )
+
+VAR _CardRev =
+    "<div class='fp-card'><div class='fp-front'><div class='fp-label'>TOTAL REVENUE<span>◆</span></div><div class='fp-value' style='color:#F5E6FB'>" & _RevNowText & "</div><div class='fp-move' style='color:" & _RevColor & "'>" & _RevMoMText & " <small>vs previous month</small></div><div class='fp-details'><div class='fp-row'><span>Interest income</span><b>" & _InterestNowText & "</b></div><div class='fp-row'><span>Fee income</span><b>" & _FeeNowText & "</b></div><div class='fp-row'><span>Other income</span><b>" & _OtherNowText & "</b></div></div><div class='fp-trend'><span>LAST 6 MONTHS</span><svg viewBox='0 0 174 30' preserveAspectRatio='none'><line x1='0' x2='174' y1='15' y2='15' stroke='#A991B8' stroke-opacity='.3'/>" & _RevSpark & "</svg></div></div><div class='fp-tip'><div class='fp-tiphead'>TOTAL REVENUE</div><div class='fp-row'><span>Reporting month</span><b>" & _ReportMonthText & "</b></div><div class='fp-row'><span>Current month</span><b>" & _RevNowText & "</b></div><div class='fp-row'><span>" & _PreviousMonthText & "</span><b>" & _RevPrevText & "</b></div><div class='fp-row'><span>MoM change</span><b style='color:" & _RevColor & "'>" & _RevMoMText & "</b></div><div class='fp-row'><span>" & _YearMonthText & " / YoY</span><b>" & _RevYearText & " · " & _RevYoYText & "</b></div><div class='fp-row'><span>Interest income</span><b>" & _InterestNowText & "</b></div><div class='fp-row'><span>Fee income</span><b>" & _FeeNowText & "</b></div><div class='fp-row'><span>Other income</span><b>" & _OtherNowText & "</b></div><div class='fp-note'>Gross revenue before interest expense.</div></div></div>"
+
+VAR _CardNII =
+    "<div class='fp-card'><div class='fp-front'><div class='fp-label'>NET INTEREST INCOME<span>↔</span></div><div class='fp-value' style='color:#E6C6FF'>" & _NIINowText & "</div><div class='fp-move' style='color:" & _NIIColor & "'>" & _NIIMoMText & " <small>vs previous month</small></div><div class='fp-details'><div class='fp-row'><span>Interest income</span><b>" & _InterestNowText & "</b></div><div class='fp-row'><span>Interest expense</span><b>" & _FundingNowText & "</b></div><div class='fp-row'><span>Net operating income</span><b>" & _NetOperatingIncomeNowText & "</b></div></div><div class='fp-trend'><span>LAST 6 MONTHS</span><svg viewBox='0 0 174 30' preserveAspectRatio='none'><line x1='0' x2='174' y1='15' y2='15' stroke='#A991B8' stroke-opacity='.3'/>" & _NIISpark & "</svg></div></div><div class='fp-tip'><div class='fp-tiphead'>NET INTEREST INCOME</div><div class='fp-row'><span>Reporting month</span><b>" & _ReportMonthText & "</b></div><div class='fp-row'><span>Current month</span><b>" & _NIINowText & "</b></div><div class='fp-row'><span>" & _PreviousMonthText & "</span><b>" & _NIIPrevText & "</b></div><div class='fp-row'><span>MoM change</span><b style='color:" & _NIIColor & "'>" & _NIIMoMText & "</b></div><div class='fp-row'><span>" & _YearMonthText & " / YoY</span><b>" & _NIIYearText & " · " & _NIIYoYText & "</b></div><div class='fp-row'><span>Interest income</span><b>" & _InterestNowText & "</b></div><div class='fp-row'><span>Interest expense</span><b>" & _FundingNowText & "</b></div><div class='fp-row'><span>Net operating income</span><b>" & _NetOperatingIncomeNowText & "</b></div><div class='fp-note'>Interest income less interest expense.</div></div></div>"
+
+VAR _CardProfit =
+    "<div class='fp-card'><div class='fp-front'><div class='fp-label'>NET PROFIT<span>✦</span></div><div class='fp-value' style='color:#66E2BA'>" & _ProfitNowText & "</div><div class='fp-move' style='color:" & _ProfitColor & "'>" & _ProfitMoMText & " <small>vs previous month</small></div><div class='fp-details'><div class='fp-row'><span>Profit before tax</span><b>" & _PBTNowText & "</b></div><div class='fp-row'><span>Credit loss provision</span><b>" & _ProvisionNowText & "</b></div><div class='fp-row'><span>Tax expense</span><b>" & _TaxNowText & "</b></div></div><div class='fp-trend'><span>LAST 6 MONTHS</span><svg viewBox='0 0 174 30' preserveAspectRatio='none'><line x1='0' x2='174' y1='15' y2='15' stroke='#A991B8' stroke-opacity='.3'/>" & _ProfitSpark & "</svg></div></div><div class='fp-tip'><div class='fp-tiphead'>NET PROFIT</div><div class='fp-row'><span>Reporting month</span><b>" & _ReportMonthText & "</b></div><div class='fp-row'><span>Current month</span><b>" & _ProfitNowText & "</b></div><div class='fp-row'><span>" & _PreviousMonthText & "</span><b>" & _ProfitPrevText & "</b></div><div class='fp-row'><span>MoM change</span><b style='color:" & _ProfitColor & "'>" & _ProfitMoMText & "</b></div><div class='fp-row'><span>" & _YearMonthText & " / YoY</span><b>" & _ProfitYearText & " · " & _ProfitYoYText & "</b></div><div class='fp-row'><span>Profit before tax</span><b>" & _PBTNowText & "</b></div><div class='fp-row'><span>Credit loss provision</span><b>" & _ProvisionNowText & "</b></div><div class='fp-row'><span>Tax expense</span><b>" & _TaxNowText & "</b></div><div class='fp-note'>Net earnings after provisions and tax.</div></div></div>"
+
+VAR _CardCIR =
+    "<div class='fp-card'><div class='fp-front'><div class='fp-label'>COST-TO-INCOME RATIO<span>◉</span></div><div class='fp-value' style='color:#FFDBA8'>" & _CIRNowText & "</div><div class='fp-move' style='color:" & _CIRColor & "'>" & _CIRMoMText & " <small>vs previous month</small></div><div class='fp-details'><div class='fp-row'><span>Operating expense</span><b>" & _OpexNowText & "</b></div><div class='fp-row'><span>Net operating income</span><b>" & _NetOperatingIncomeNowText & "</b></div><div class='fp-row'><span>Interest expense</span><b>" & _FundingNowText & "</b></div></div><div class='fp-trend'><span>LAST 6 MONTHS</span><svg viewBox='0 0 174 30' preserveAspectRatio='none'><line x1='0' x2='174' y1='15' y2='15' stroke='#A991B8' stroke-opacity='.3'/>" & _CIRSpark & "</svg></div></div><div class='fp-tip'><div class='fp-tiphead'>COST-TO-INCOME RATIO</div><div class='fp-row'><span>Reporting month</span><b>" & _ReportMonthText & "</b></div><div class='fp-row'><span>Current month</span><b>" & _CIRNowText & "</b></div><div class='fp-row'><span>" & _PreviousMonthText & "</span><b>" & _CIRPrevText & "</b></div><div class='fp-row'><span>MoM change</span><b style='color:" & _CIRColor & "'>" & _CIRMoMText & "</b></div><div class='fp-row'><span>" & _YearMonthText & " / YoY</span><b>" & _CIRYearText & " · " & _CIRYoYText & "</b></div><div class='fp-row'><span>Operating expense</span><b>" & _OpexNowText & "</b></div><div class='fp-row'><span>Net operating income</span><b>" & _NetOperatingIncomeNowText & "</b></div><div class='fp-row'><span>Interest expense</span><b>" & _FundingNowText & "</b></div><div class='fp-note'>Operating expense / net operating income. Lower is better.</div></div></div>"
+
+VAR _CardROE =
+    "<div class='fp-card'><div class='fp-front'><div class='fp-label'>ANNUALIZED ROE<span>▲</span></div><div class='fp-value' style='color:#E6A6FF'>" & _ROENowText & "</div><div class='fp-move' style='color:" & _ROEColor & "'>" & _ROEMoMText & " <small>vs previous month</small></div><div class='fp-details'><div class='fp-row'><span>Average equity</span><b>" & _EquityNowText & "</b></div><div class='fp-row'><span>Monthly net profit</span><b>" & _ProfitNowText & "</b></div><div class='fp-row'><span>Same month last year</span><b>" & _ROEYearText & "</b></div></div><div class='fp-trend'><span>LAST 6 MONTHS</span><svg viewBox='0 0 174 30' preserveAspectRatio='none'><line x1='0' x2='174' y1='15' y2='15' stroke='#A991B8' stroke-opacity='.3'/>" & _ROESpark & "</svg></div></div><div class='fp-tip'><div class='fp-tiphead'>ANNUALIZED ROE</div><div class='fp-row'><span>Reporting month</span><b>" & _ReportMonthText & "</b></div><div class='fp-row'><span>Current month</span><b>" & _ROENowText & "</b></div><div class='fp-row'><span>" & _PreviousMonthText & "</span><b>" & _ROEPrevText & "</b></div><div class='fp-row'><span>MoM change</span><b style='color:" & _ROEColor & "'>" & _ROEMoMText & "</b></div><div class='fp-row'><span>" & _YearMonthText & " / YoY</span><b>" & _ROEYearText & " · " & _ROEYoYText & "</b></div><div class='fp-row'><span>Average equity</span><b>" & _EquityNowText & "</b></div><div class='fp-row'><span>Monthly net profit</span><b>" & _ProfitNowText & "</b></div><div class='fp-note'>12 × monthly profit / average equity. Not trailing 12-month ROE.</div></div></div>"
+
+VAR _CSS =
+    "<style>.fp-root{width:100%;height:158px;box-sizing:border-box;font-family:Segoe UI,Aptos,Arial,sans-serif;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;isolation:isolate;color:#F5E6FB}.fp-root *{box-sizing:border-box}.fp-card{position:relative;min-width:0;height:100%;border-radius:13px;overflow:hidden;background:linear-gradient(135deg,rgba(54,26,73,.67),rgba(23,12,39,.55));border:1px solid rgba(219,99,255,.33);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.15);backdrop-filter:blur(12px);transition:border-color .18s,background .18s}.fp-card:hover{border-color:rgba(219,99,255,.85);background:linear-gradient(135deg,rgba(65,28,91,.79),rgba(24,12,41,.72))}.fp-front{height:100%;padding:9px 10px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0}.fp-label{display:flex;justify-content:space-between;align-items:center;font-size:9px;line-height:12px;letter-spacing:.3px;font-weight:800;color:#CAB0D8;white-space:nowrap;gap:3px}.fp-label span{color:#DB63FF;font-size:12px;line-height:12px}.fp-value{font-size:24px;line-height:28px;letter-spacing:-.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.fp-move{font-size:11px;line-height:14px;font-weight:750;white-space:nowrap}.fp-move small{font-size:8px;font-weight:500;color:#AF99C0}.fp-details{display:flex;flex-direction:column;gap:2px}.fp-row{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:9px;line-height:12px;color:#D4C0E0;min-width:0;white-space:nowrap}.fp-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}.fp-row b{color:#F8EEFC;flex:none;font-weight:750;font-variant-numeric:tabular-nums}.fp-trend{display:flex;flex-direction:column;gap:1px;border-top:1px solid rgba(219,99,255,.18);padding-top:2px}.fp-trend span{font-size:7px;line-height:9px;letter-spacing:.55px;font-weight:800;color:#A991B8}.fp-trend svg{display:block;width:100%;height:23px}.fp-tip{position:absolute;inset:4px;box-sizing:border-box;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:0;z-index:2;border-radius:10px;background:linear-gradient(125deg,rgba(65,33,88,.99),rgba(22,11,38,.99));border:1px solid rgba(219,99,255,.67);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s;overflow:hidden}.fp-card:hover .fp-tip{opacity:1;visibility:visible}.fp-tiphead{font-size:10px;line-height:12px;letter-spacing:.35px;font-weight:800;color:#EACCF5;white-space:nowrap}.fp-tip .fp-row{font-size:9px;line-height:12px;flex-shrink:0}.fp-note{border-top:1px solid rgba(219,99,255,.22);padding-top:3px;font-size:8px;line-height:10px;color:#BDA9CB;white-space:normal}</style>"
+RETURN
+    _CSS & "<div class='fp-root'>" & _CardRev & _CardNII & _CardProfit & _CardCIR & _CardROE & "</div>"
