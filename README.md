@@ -1,6 +1,12 @@
 # Banking Performance Analytics
 
+![Banking Performance Analytics promotional cover](assets/cover.png)
+
+*Promotional cover artwork; the gallery below contains actual Power BI screenshots.*
+
 **Financial Intelligence · Performance Insights**
+
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black) ![SQL](https://img.shields.io/badge/SQL-6541A5) ![DAX](https://img.shields.io/badge/DAX-6541A5) ![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white) ![SVG](https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black)
 
 An executive-level, multi-page Microsoft Power BI report for a fictional Canadian retail bank. The project combines banking analytics, dimensional data modeling, advanced DAX and custom HTML/CSS/SVG visualizations in a unified financial intelligence experience.
 
@@ -12,7 +18,7 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
 
-Dashboard previews and video demonstrations will be added to this repository as part of the portfolio release.
+The gallery below presents the five demonstrated analytical pages. Images are prepared for upload under `assets/`; video demonstrations will be added separately.
 
 ## Business objectives
 
@@ -33,6 +39,39 @@ Dashboard previews and video demonstrations will be added to this repository as 
 | Branch Performance | Branch rankings, comparative performance and branch performance DNA | Demonstrated |
 | Customer Analytics | Customer segmentation, product ownership, balances and activity | Not covered in current demo |
 | Transaction Analysis | Transaction value and volume by type, channel, geography and time | Not covered in current demo |
+
+## Dashboard gallery
+
+Five actual Power BI report pages, presented using original dashboard captures on a consistent 1920 × 1080 canvas. Click any image to inspect the full-size screenshot.
+
+### 01 · Executive Summary
+Executive KPIs, net profit variance ticker, profitability trends, provincial profit contribution, credit risk and liquidity analysis.
+
+[![Executive Summary](assets/screenshots/01-executive-summary.png)](assets/screenshots/01-executive-summary.png)
+
+### 02 · Financial Performance
+Financial profit architecture, income and expense flows, profit change attribution and financial efficiency.
+
+[![Financial Performance](assets/screenshots/02-financial-performance.png)](assets/screenshots/02-financial-performance.png)
+
+### 03 · Loan Portfolio
+Credit portfolio KPIs, loan exposure and risk landscape, loan intelligence assistant and origination momentum.
+
+[![Loan Portfolio](assets/screenshots/03-loan-portfolio.png)](assets/screenshots/03-loan-portfolio.png)
+
+### 04 · Deposit Intelligence Hub
+Deposit growth, concentration by province, geographic drill-down and monthly balance change drivers.
+
+[![Deposit Intelligence Hub](assets/screenshots/04-deposit-intelligence-hub.png)](assets/screenshots/04-deposit-intelligence-hub.png)
+
+### 05 · Branch Performance
+Comparative branch rankings, transaction channel performance and branch performance DNA.
+
+[![Branch Performance](assets/screenshots/05-branch-performance.png)](assets/screenshots/05-branch-performance.png)
+
+## Video demonstration
+
+Recorded demonstrations have been prepared. Video links will be added in the next portfolio release step.
 
 ## Advanced report features
 
@@ -66,7 +105,15 @@ The Power BI semantic model contains **13 tables: 5 dimension tables, 7 fact tab
 
 Geographic hierarchy: `Country → Province → City → Branch`.
 
-The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. A model-view screenshot and further documentation of relationship keys and measure definitions will be added during the portfolio release.
+The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. Further documentation of relationship keys and measure definitions will be added during the portfolio release.
+
+[![Power BI semantic model](assets/screenshots/06-data-modeling.png)](assets/screenshots/06-data-modeling.png)
+
+## DAX measures organization
+
+The dedicated `All Measures` table uses display folders for analytical pages, core KPIs and custom HTML components such as charts, filters, KPI cards and navigation.
+
+[![DAX measures organization](assets/screenshots/07-dax-measures-organization.png)](assets/screenshots/07-dax-measures-organization.png)
 
 ## Key performance indicators
 
@@ -101,7 +148,9 @@ The model uses shared dimensions across detailed and monthly fact tables, with a
 ```text
 Banking-Performance-Analytics/
 ├── README.md
-├── assets/          # Dashboard previews
+├── assets/
+│   ├── cover.png
+│   └── screenshots/ # Five report pages, data model and DAX organization
 ├── demo/            # Recorded demonstrations
 ├── data/            # Synthetic sample data
 ├── dashboard/       # Shareable report artifacts, if available
@@ -123,8 +172,11 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Prepare edited dashboard recordings
 - [x] Collect screenshots of all five demonstrated dashboard pages and the data model
 - [ ] Obtain higher-resolution captures where needed for publication and optional tooltip/drill-down close-ups
-- [ ] Create the professional project cover image using an actual dashboard screenshot
-- [ ] Add dashboard screenshots and video links
+- [x] Create professional promotional cover artwork
+- [x] Prepare seven standardized dashboard and technical screenshots
+- [x] Prepare README dashboard gallery and technical image references
+- [ ] Upload cover and screenshots to assets/ and verify rendered gallery
+- [ ] Add video links
 - [ ] Document selected DAX measures and SQL logic
 - [ ] Document the data model and analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
