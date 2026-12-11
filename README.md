@@ -14,6 +14,14 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 **Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta.
 
+## Portfolio website
+
+A personal portfolio homepage and dedicated banking case study are implemented in this private repository. Public deployment and media playback verification are pending approval and final review.
+
+- [Portfolio homepage source](index.html)
+- [Banking case study source](projects/banking-performance-analytics.html)
+- [Website deployment guide](PORTFOLIO-WEBSITE.md)
+
 ## Dashboard showcase
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
@@ -203,10 +211,12 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Upload cover and seven screenshots and verify repository image paths
 - [ ] Resolve image preview issue and verify all eight images render in a browser
 - [x] Upload and link the dashboard demonstration video (download available)
-- [ ] Build a GitHub Pages portfolio website with an online MP4 player and a full-size image gallery (no downloads required)
+- [x] Build the initial portfolio homepage and Banking Performance Analytics case study with MP4 player and full-size image gallery
+- [ ] Complete and link published release assets (PBIX and Excel workbooks)
+- [ ] Establish dedicated personal-site repository for the permanent portfolio address, if desired
 - [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
-- [ ] Upload synthetic Excel source datasets (.xlsx) under data/
-- [ ] Upload shareable Power BI Desktop report (.pbix) under dashboard/
+- [ ] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document them under data/
+- [ ] Upload shareable Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
 - [ ] Document data source paths, refresh instructions and data dictionary
 - [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
 - [ ] Document selected DAX measures and SQL logic
