@@ -148,3 +148,103 @@ body.banking-theme{--accent:#db83fa;--sidebar-bg:#130e1c;--sidebar-ink:#f6edff;-
 @keyframes drawer-reveal{from{transform:translateY(-4px);opacity:.6}to{transform:translateY(0);opacity:1}}
 @media(max-width:760px){.bamour .project-drawer{padding:10px}.project-drawer .case-nav-refined a{font-size:11px;padding:8px 6px}}
 @media(prefers-reduced-motion:reduce){.bamour .project-drawer{animation:none}}
+
+
+/* Compact layout — preserve readability, reduce oversized panels and vertical space. */
+:root{--side-width:222px}
+.bamour{font-size:14px;line-height:1.55}
+.bamour .shell{max-width:1220px;padding-left:clamp(20px,3vw,42px);padding-right:clamp(20px,3vw,42px)}
+.bamour .sidebar{padding:19px 12px 14px}
+.bamour .bam-brand{padding:0 4px 15px;min-height:52px;gap:9px}
+.bam-monogram{width:36px;height:36px;font-size:25px;border-radius:9px}
+.bam-monogram span{font-size:17px;bottom:5px;right:4px}
+.brand-label b{font-size:15px}
+.brand-label small{font-size:8px}
+.nav-caption{margin:9px 8px 7px}
+.bamour .primary-nav{gap:2px}
+.nav-link{padding:8px 10px;font-size:12px;gap:9px}
+.nav-link>svg{width:17px;height:17px}
+.sidebar-foot{padding-top:16px}
+.page-bar{padding:13px clamp(20px,3vw,42px);font-size:9px}
+.bamour .project-drawer{margin:3px 0 5px 15px;padding:2px 0 2px 8px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;gap:3px;animation:nav-in .18s ease-out}
+.project-drawer .collection-link,.project-drawer .project-nav-link{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:8px;padding:8px 7px;font-size:11px;line-height:1.4;border:1px solid transparent;border-radius:6px;font-weight:550;color:var(--sidebar-muted)}
+.project-drawer .collection-link svg,.project-drawer .project-nav-link svg{width:17px;height:17px;color:var(--sidebar-muted)}
+.project-drawer .project-nav-link:hover,.project-drawer .collection-link:hover{background:#ffffff08;color:var(--sidebar-ink)}
+.project-drawer .project-nav-link.sub-active,.project-drawer .collection-link.sub-active{border-color:color-mix(in srgb,var(--accent) 25%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+.project-drawer .project-nav-link.sub-active svg,.project-drawer .collection-link.sub-active svg{color:var(--accent)}
+.project-drawer .case-heading{padding-top:8px;margin-top:5px;font-size:8px}
+.bamour .case-nav-refined{gap:1px}
+.project-drawer .case-nav-refined a{padding:5px 4px;font-size:10px;grid-template-columns:15px minmax(0,1fr) 13px;gap:5px}
+.case-icon svg{width:14px;height:14px}
+.bamour .bam-hero{min-height:0;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding:28px 0 30px}
+.hero-index{margin-bottom:20px}
+.bamour .bam-hero h1{font-size:clamp(44px,5vw,76px);letter-spacing:-.065em;line-height:.96;margin:10px 0 16px}
+.hero-skills{font-size:11px}
+.gold-line{margin:15px 0;width:42px}
+.hero-slogan{font-size:clamp(17px,1.7vw,23px);margin:12px 0}
+.bamour .intelligence-art{width:100%;max-width:430px;min-height:0;height:clamp(220px,25vw,320px);aspect-ratio:auto;justify-self:end;border-radius:12px}
+.art-label{font-size:7px;padding:5px 8px;gap:5px}
+.art-bottom{font-size:7px}
+.bamour .section{padding:25px 0}
+.bamour .section-title{margin-bottom:15px;gap:10px}
+.bamour h2{font-size:clamp(23px,2.5vw,30px);margin-bottom:10px;letter-spacing:-.035em}
+.bamour h3{font-size:17px;margin-bottom:7px}
+.bamour .eyebrow{margin-bottom:8px;font-size:9px}
+.bamour .intro{font-size:14px;line-height:1.55;margin-bottom:14px;max-width:650px}
+.bamour .actions{gap:7px;margin:14px 0}
+.bamour .btn{font-size:12px;padding:8px 12px;gap:7px;border-radius:6px}
+.bamour .textlink{font-size:12px}
+.bamour .chips{gap:5px;margin:12px 0}
+.bamour .chips span{font-size:10px;padding:3px 8px}
+.bamour .bam-feature{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);max-width:930px;border-radius:11px}
+.bamour .bam-cover img{max-height:280px;height:100%;object-fit:contain}
+.bamour .bam-feature-copy{padding:18px 21px}
+.bamour .bam-feature-copy h2{font-size:clamp(23px,2.5vw,31px)}
+.bam-feature-copy p{font-size:13px;margin:8px 0}
+.bam-metrics{gap:6px;margin:12px 0}
+.bam-metrics>div{padding:8px 2px}
+.bam-metrics b{font-size:21px}
+.bam-metrics small{font-size:10px}
+.bamour .bam-tiles{gap:10px;margin:14px 0 18px}
+.bamour .bam-tiles article,.bamour .about-panel,.bamour .empty-panel{padding:18px;border-radius:9px}
+.bam-tiles h3{font-size:16px;margin-top:10px}
+.bam-tiles p{font-size:13px}
+.bamour .page-intro{padding:34px 0 16px}
+.bamour .page-intro h1{font-size:clamp(34px,4vw,55px);margin:8px 0 13px}
+.bamour .about-panel,.bamour .empty-panel{max-width:690px}
+.bamour .empty-symbol{font-size:34px;margin-bottom:14px}
+.banking-theme .project-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);column-gap:24px;align-items:start;padding:24px 0 18px}
+.banking-theme .project-head>:not(.project-cover){grid-column:1}
+.banking-theme .project-head>.eyebrow{margin-top:12px}
+.banking-theme .project-head h1{font-size:clamp(32px,3.7vw,52px);margin-bottom:12px}
+.banking-theme .project-head .project-cover{grid-column:2;grid-row:1 / span 6;align-self:center;margin:0;border-radius:10px;max-width:480px;justify-self:end;width:100%}
+.banking-theme .project-cover img{max-height:310px;object-fit:contain}
+.banking-theme .cover-caption{font-size:10px;padding:6px}
+.banking-theme .project-head .actions{margin-bottom:0}
+.bamour .stats{gap:7px;margin:12px 0 20px}
+.bamour .stats>div{padding:9px 10px;border-radius:7px}
+.bamour .stats b,.banking-theme .project-stats b{font-size:23px}
+.bamour .stats small{font-size:10px}
+.banking-theme .video-frame{max-width:830px;border-radius:9px}
+.banking-theme .video-frame video{max-height:440px}
+.banking-theme .video-meta{max-width:830px;font-size:11px}
+.banking-theme .gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:15px}
+.banking-theme .shot-copy{padding:12px}
+.banking-theme .shot-copy h3{font-size:15px}
+.banking-theme .shot-copy p:last-child{font-size:12px}
+.banking-theme .expand{font-size:16px;padding:1px 7px;bottom:7px;right:7px}
+.banking-theme .skills{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;margin:14px 0}
+.banking-theme .skills article{padding:15px}
+.banking-theme .skills article>span{font-size:10px}
+.banking-theme .skills h3{margin-top:10px}
+.banking-theme .skills p{font-size:12px}
+.banking-theme #technical-showcase .skills{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}
+.banking-theme .download-row{padding:11px 13px;margin:7px 0;gap:12px}
+.banking-theme .download-row h3{font-size:14px}
+.banking-theme .download-row p{font-size:11px}
+.banking-theme .file-icon{padding:9px 7px;font-size:10px}
+.bamour .bam-footer{padding:15px 0;margin-top:18px}
+@media(max-width:1100px){:root{--side-width:200px}.bamour .bam-hero{gap:16px}.bamour .bam-hero h1{font-size:clamp(42px,5.5vw,65px)}.bamour .intelligence-art{height:250px}.banking-theme .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.bamour .bam-hero,.banking-theme .project-head{grid-template-columns:1fr}.bamour .intelligence-art{justify-self:start;max-width:100%;height:260px}.banking-theme .project-head .project-cover{grid-column:1;grid-row:auto;justify-self:start;margin-top:15px}.bamour .bam-feature{grid-template-columns:1fr}.bamour .bam-cover img{max-height:240px}}
+@media(max-width:760px){.bamour .sidebar{padding-top:55px}.bamour .shell{padding:0 16px}.bamour .page-bar{padding:16px 12px 16px 58px;min-height:60px}.bamour .bam-hero{padding:22px 0;gap:13px}.bamour .bam-hero h1{font-size:clamp(40px,11vw,59px)}.bamour .intelligence-art{height:230px}.bamour .section{padding:20px 0}.bamour .project-drawer .collection-link,.bamour .project-drawer .project-nav-link{font-size:12px;padding:10px 7px}.project-drawer .case-nav-refined a{font-size:11px;padding:8px 4px}.banking-theme .gallery{grid-template-columns:1fr}.banking-theme .project-head{padding-top:22px}.bamour .project-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bamour .btn{min-height:36px}.bamour .page-intro{padding-top:25px}}
+@media(prefers-reduced-motion:reduce){.bamour .project-drawer{animation:none}}
