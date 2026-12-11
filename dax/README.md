@@ -26,7 +26,7 @@ The measures are model-dependent, not standalone web scripts. Use the original P
 
 **Business purpose:** Surface branch-level month-over-month net profit movements and prioritize improving and declining branches.
 
-**Calculation logic:** Builds a branch-scoped virtual table, calculates current and prior monthly net profit, and ranks branches by absolute signed profit variance (descending). Percentage variance divides by the absolute prior profit; prior zero or blank returns N/A. The unfiltered default is September 2026.
+**Calculation logic:** Builds a branch-scoped virtual table, calculates current and prior monthly net profit, and ranks branches by signed profit variance (descending). Percentage variance divides by the absolute prior profit; prior zero or blank returns N/A. The unfiltered default is September 2026.
 
 **Visual implementation:** Duplicated ticker groups create a continuous CSS scroll; animation duration adapts to branch count (90–600 seconds). Hover pauses the animation and CSS :has() selects a branch-specific glass tooltip outside the clipped viewport.
 
