@@ -114,3 +114,37 @@ body.banking-theme{--accent:#db83fa;--sidebar-bg:#130e1c;--sidebar-ink:#f6edff;-
 @media(max-width:1100px){:root{--side-width:215px}.bam-hero{grid-template-columns:1fr;gap:22px;padding-top:38px}.hero-index{margin-bottom:25px}.bam-hero h1{font-size:clamp(70px,10vw,118px)}.intelligence-art{max-height:430px;min-height:330px;aspect-ratio:1.65}.bam-feature{grid-template-columns:1fr}.bam-cover img{max-height:390px;object-fit:contain}.bam-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){body.bamour{--side-width:0px}.bamour .sidebar{width:260px;max-width:86vw;transform:translateX(-105%);transition:transform .25s;box-shadow:12px 0 50px #0008}.bamour .sidebar.open{transform:translateX(0)}.bamour .mobile-menu{display:grid;place-items:center;position:fixed;z-index:45;top:12px;left:12px;width:37px;height:37px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--accent)}.bamour .sidebar.open~.site-stage{margin-left:0}.bamour .nav-scrim:not([hidden]){display:block;position:fixed;inset:0;z-index:39;background:#000a;border:0}.bamour .collapse-nav{display:none}.bamour.nav-collapsed{--side-width:0px}.nav-collapsed .brand-label,.nav-collapsed .nav-label,.nav-collapsed .nav-chevron,.nav-collapsed .nav-caption,.nav-collapsed .project-menu:not([hidden]),.nav-collapsed .case-nav,.nav-collapsed .sidebar-credit{display:revert}.nav-collapsed .primary-nav .nav-link{justify-content:flex-start}.nav-collapsed .bam-brand{justify-content:flex-start}.nav-collapsed .socials{flex-direction:row;justify-content:flex-start}.page-bar{padding:20px 15px 20px 60px;min-height:61px;font-size:9px}.bar-end{display:none}.bamour .shell{padding:0 18px}.bam-hero{padding:32px 0 25px;min-height:0}.bam-hero h1{font-size:clamp(64px,16vw,104px)}.intelligence-art{aspect-ratio:1.2;min-height:260px}.art-label{font-size:7px;padding:6px 8px}.art-b{right:3%}.bam-tiles,.expertise-grid,.lab-grid,.contact-grid{grid-template-columns:1fr}.page-intro{padding-top:42px}.bamour .section-title{display:flex;align-items:flex-start}.bamour .section-title h2{font-size:26px}.bamour .section-title>.textlink{font-size:11px;white-space:nowrap}.bamour .project-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bamour .bam-footer{font-size:11px}.bamour .hero-skills{font-size:11px}.bamour .viewer-top{padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.bamour .site-stage>main,.project-menu{animation:none}.bamour *{transition:none!important}}
+
+
+/* Project collection: editorial thumbnail card + numbered section rail */
+.bamour .project-drawer{margin:5px 0 9px;padding:11px 9px 10px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(150deg,#ffffff06,#ffffff01);gap:8px;animation:drawer-reveal .24s ease-out}
+.drawer-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 2px;color:var(--sidebar-muted);font-size:8px;font-weight:700;letter-spacing:.12em}
+.drawer-count{color:var(--accent);font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.project-drawer .collection-link{display:flex;align-items:center;gap:7px;padding:7px 5px;font-size:11px;line-height:1.3}
+.collection-link svg{flex:none;color:var(--accent)}
+.drawer-arrow{margin-left:auto;color:var(--accent);font-size:13px}
+.project-drawer .project-nav-card{display:block;overflow:hidden;padding:0;border:1px solid #9163b55c;border-radius:8px;background:linear-gradient(155deg,#30203f,#17101e);color:#f4e9ff;transition:transform .2s,border-color .2s,box-shadow .2s}
+.project-drawer .project-nav-card:hover,.project-drawer .project-nav-card:focus-visible,.project-drawer .project-nav-card.sub-active{border-color:#d38befaa;background:linear-gradient(155deg,#3c2450,#1c1227);box-shadow:0 4px 18px #b56bf020}
+.project-drawer .project-nav-card:hover{transform:translateY(-2px)}
+.project-nav-image{position:relative;aspect-ratio:2.4;overflow:hidden;background:#23162e}
+.project-nav-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.86;transition:transform .3s,opacity .3s}
+.project-nav-card:hover img{transform:scale(1.06);opacity:1}
+.project-nav-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#180d2890,transparent 55%);pointer-events:none}
+.project-nav-number{position:absolute;z-index:1;top:6px;left:6px;padding:2px 6px;border:1px solid #d38bef70;border-radius:4px;background:#160d24d9;color:#f2caff;font-size:9px;font-weight:750;letter-spacing:.1em}
+.project-nav-info{padding:9px 9px 8px;display:grid;gap:5px}
+.project-nav-kicker{display:flex;align-items:center;gap:4px;color:#d3a5ee;font-size:7px;letter-spacing:.075em;line-height:1.3}
+.project-nav-kicker i{width:5px;height:5px;flex:none;border-radius:50%;background:#db83fa;box-shadow:0 0 7px #db83fa}
+.project-nav-info strong{font-size:12px;line-height:1.35;font-weight:650;letter-spacing:-.01em;color:#fff}
+.project-nav-meta{display:flex;align-items:center;justify-content:space-between;color:#bea5d2;font-size:9px}
+.project-nav-meta>span{color:#f0b3ff;font-size:13px}
+.case-heading{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.bamour .case-nav-refined{display:flex;gap:3px;padding:0}
+.project-drawer .case-nav-refined a{display:grid;grid-template-columns:18px minmax(0,1fr) 16px;align-items:center;gap:6px;padding:7px 5px;margin:0;border:1px solid transparent;border-radius:6px;line-height:1.3;font-size:10px;color:var(--sidebar-muted)}
+.case-icon{display:grid;place-items:center;color:#a88ebc}
+.case-index{font-size:8px;color:#887499;text-align:right;font-variant-numeric:tabular-nums}
+.project-drawer .case-nav-refined a:hover,.project-drawer .case-nav-refined a.current{background:#db83fa12;border-color:#db83fa35;color:#f5dfff}
+.case-nav-refined a.current .case-icon,.case-nav-refined a.current .case-index{color:#db83fa}
+.nav-collapsed .project-drawer{display:none}
+@keyframes drawer-reveal{from{transform:translateY(-4px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media(max-width:760px){.bamour .project-drawer{padding:10px}.project-drawer .case-nav-refined a{font-size:11px;padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){.bamour .project-drawer{animation:none}}
