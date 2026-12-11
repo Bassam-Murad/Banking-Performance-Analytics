@@ -71,7 +71,9 @@ Comparative branch rankings, transaction channel performance and branch performa
 
 ## Video demonstration
 
-Recorded demonstrations have been prepared. Video links will be added in the next portfolio release step.
+Two edited recordings of the original Power BI report are prepared: a **1:43 highlights edition** for LinkedIn and a **2:44 extended edition** for the portfolio. Both demonstrate real report interactions using synthetic data. The edited recordings are not report performance benchmarks.
+
+[Video demonstration details](demo/README.md) — MP4 upload pending.
 
 ## Advanced report features
 
