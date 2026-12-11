@@ -1,0 +1,224 @@
+B - Branch Performance DNA HTML = 
+/* ==========================================================
+   BRANCH PERFORMANCE DNA | V1 | RESPONSIVE
+   12 months of MoM growth require 13 monthly observations.
+   Active branches; completed physical-branch transactions.
+   Segment and date scope follows Branch Performance Intelligence.
+   Share movement is in percentage points, not percent growth.
+   A branch/month with no completed all-channel records is unavailable.
+   Comparisons with zero prior denominator are unavailable (except share).
+   Consistent growth/declining momentum: >= 2/3 of comparable months,
+   with at least six comparable months. Dual mode requires both metrics.
+   Dual-mode sorting by latest growth / volatility uses the mean of the
+   two percentage changes. Volatility = population standard deviation.
+   Local branch and month drill-down; no cross-filtering other visuals.
+   Mouse resize uses Power BI visual dimensions; base 1060 x 560.
+   JavaScript-enabled HTML Content required.
+   ========================================================== */
+/* 01. BRANCH AND SEGMENT FILTER SCOPE */
+VAR _Branches =
+    VALUES ( DimBranch[BranchID] )
+
+VAR _Segments =
+    VALUES ( DimSegment[Segment] )
+
+VAR _SegmentCustomerIDs =
+    CALCULATETABLE (
+        VALUES ( DimCustomer[CustomerID] ),
+        REMOVEFILTERS ( DimDate ),
+        KEEPFILTERS (
+            TREATAS ( _Segments, DimCustomer[Segment] )
+        )
+    )
+
+/* 02. BRANCH NETWORK */
+VAR _BranchData =
+    ADDCOLUMNS (
+        _Branches,
+        "BranchName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[BranchName] ) ),
+        "ProvinceName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[Province] ) ),
+        "CityName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[City] ) ),
+        "BranchTypeName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[BranchType] ) ),
+        "BranchStatus",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[Status] ) )
+    )
+
+VAR _ActiveBranches =
+    FILTER ( _BranchData, [BranchStatus] = "Active" )
+
+VAR _ActiveBranchIDs =
+    SELECTCOLUMNS (
+        _ActiveBranches,
+        "BranchID", DimBranch[BranchID]
+    )
+
+/* 03. REPORTING MONTH */
+VAR _DateFiltered =
+    ISFILTERED ( DimDate )
+
+VAR _LatestTransactionDate =
+    CALCULATE (
+        MAX ( FactTransaction[TransactionDate] ),
+        REMOVEFILTERS ( DimDate ),
+        REMOVEFILTERS ( FactTransaction[TransactionDate] ),
+        TREATAS ( _ActiveBranchIDs, FactTransaction[BranchID] ),
+        KEEPFILTERS (
+            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+        )
+    )
+
+VAR _ReportMonth =
+    IF (
+        _DateFiltered,
+        EOMONTH ( MAX ( DimDate[Date] ), 0 ),
+        IF (
+            NOT ISBLANK ( _LatestTransactionDate ),
+            EOMONTH ( _LatestTransactionDate, 0 )
+        )
+    )
+
+/* 04. THIRTEEN MONTHS OF BRANCH PERFORMANCE */
+VAR _Months =
+    SELECTCOLUMNS ( GENERATESERIES ( 0, 12, 1 ), "MonthIndex", [Value] )
+VAR _BranchMonths =
+    CROSSJOIN ( _ActiveBranches, _Months )
+VAR _MonthlyMetrics =
+    ADDCOLUMNS (
+        FILTER ( _BranchMonths, NOT ISBLANK ( _ReportMonth ) ),
+        "MonthLabel", FORMAT ( EOMONTH ( _ReportMonth, [MonthIndex] - 12 ), "MMM yyyy", "en-US" ),
+        "Volume",
+            VAR _ID = DimBranch[BranchID]
+            VAR _End = EOMONTH ( _ReportMonth, [MonthIndex] - 12 ) + 1
+            VAR _Start = EOMONTH ( _ReportMonth, [MonthIndex] - 13 ) + 1
+            RETURN
+                CALCULATE (
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        FactTransaction[TransactionDate] >= _Start && FactTransaction[TransactionDate] < _End,
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS ( TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] ) )
+                    ),
+                    REMOVEFILTERS ( DimDate ),
+                    REMOVEFILTERS ( FactTransaction[TransactionDate] ),
+                    REMOVEFILTERS ( FactTransaction[Channel] )
+                ),
+        "Amount",
+            VAR _ID = DimBranch[BranchID]
+            VAR _End = EOMONTH ( _ReportMonth, [MonthIndex] - 12 ) + 1
+            VAR _Start = EOMONTH ( _ReportMonth, [MonthIndex] - 13 ) + 1
+            RETURN
+                CALCULATE (
+                    CALCULATE (
+                        SUM ( FactTransaction[Amount] ),
+                        FactTransaction[TransactionDate] >= _Start && FactTransaction[TransactionDate] < _End,
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS ( TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] ) )
+                    ),
+                    REMOVEFILTERS ( DimDate ),
+                    REMOVEFILTERS ( FactTransaction[TransactionDate] ),
+                    REMOVEFILTERS ( FactTransaction[Channel] )
+                ),
+        "AllCount",
+            VAR _ID = DimBranch[BranchID]
+            VAR _End = EOMONTH ( _ReportMonth, [MonthIndex] - 12 ) + 1
+            VAR _Start = EOMONTH ( _ReportMonth, [MonthIndex] - 13 ) + 1
+            RETURN
+                CALCULATE (
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        FactTransaction[TransactionDate] >= _Start && FactTransaction[TransactionDate] < _End,
+                        FactTransaction[Status] = "Completed",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS ( TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] ) )
+                    ),
+                    REMOVEFILTERS ( DimDate ),
+                    REMOVEFILTERS ( FactTransaction[TransactionDate] ),
+                    REMOVEFILTERS ( FactTransaction[Channel] )
+                )
+    )
+VAR _PeriodText =
+    IF ( ISBLANK ( _ReportMonth ), "N/A",
+        FORMAT ( EOMONTH ( _ReportMonth, -11 ), "MMM yyyy", "en-US" )
+        & " – " & FORMAT ( _ReportMonth, "MMM yyyy", "en-US" ) )
+
+/* 05. SAFE HTML DATA ATTRIBUTES */
+VAR _Data =
+    CONCATENATEX (
+        _MonthlyMetrics,
+        "<i"
+            & " data-id='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( DimBranch[BranchID] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-name='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [BranchName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-city='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [CityName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-province='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [ProvinceName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-type='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [BranchTypeName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-i='" & FORMAT ( COALESCE ( [MonthIndex], 0 ), "0.############", "en-US" ) & "'"
+            & " data-n='" & FORMAT ( COALESCE ( [Volume], 0 ), "0.############", "en-US" ) & "'"
+            & " data-v='" & FORMAT ( COALESCE ( [Amount], 0 ), "0.############", "en-US" ) & "'"
+            & " data-a='" & FORMAT ( COALESCE ( [AllCount], 0 ), "0.############", "en-US" ) & "'"
+            & " data-month='" & [MonthLabel] & "'></i>",
+        "", DimBranch[BranchID], ASC, [MonthIndex], ASC
+    )
+
+VAR _CSS =
+    "<style> "
+    & ".dna-fit{width:100%;height:100vh;position:relative;overflow:hidden;box-sizing:border-box}.dna-root{width:1060px;height:560px;position:absolute;left:0;top:0;transform-origin:top left;box-sizing:border-box;padding:13px 15px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;isolation:isolate;border:1px solid rgba(219,99,255,.32);border-radius:16px;background:linear-gradient(135deg,rgba(54,26,73,.67),rgba(23,12,39,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.15);backdrop-filter:blur(12px);font:11px/1.25 'Segoe UI',Aptos,Arial,sans-serif;color:#F5E6FB}.dna-root *{box-sizing:border-box}.dna-root button,.dna-root select{font:inherit;color:#EAD6F3;border:1px solid rgba(219,99,255,.25);border-radius:6px;padding:5px 9px;background:rgba(70,36,95,.65);cursor:pointer;white-space:nowrap}.dna-root button:hover,.dna-root button:focus-visible,.dna-root select:focus-visible{border-color:#E6A6FF;outline:none}.dna-root button[aria-pressed=true]{color:#fff;background:linear-gradient(120deg,#713799,#9944BA);border-color:#E6A6FF}.dna-root button:disabled{opacity:.35;cursor:default}.dna-root option{background:#352044;color:#F5E6FB}.dna-head,.dna-tools,.dna-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}.dna-head{height:46px}.dna-kicker{font-size:8px;letter-spacing:1.55px;font-weight:800;color:#C29AD7}.dna-title{font-size:22px;letter-spacing:-.4px;font-weight:750}.dna-sub{font-size:10px;color:#BEA6CB}.dna-period{text-align:right;font-size:9px;color:#C4A9D4}.dna-period b{display:block;color:#EAC4FA;font-size:15px;margin-top:3px}.dna-tools{height:32px}.dna-modes,.dna-filters,.dna-pages{display:flex;align-items:center;gap:5px}.dna-filters select{max-width:170px}.dna-gallery{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}.dna-card{border:1px solid rgba(219,99,255,.24);border-radius:12px;background:linear-gradient(135deg,rgba(112,56,143,.18),rgba(20,10,35,.33));min-width:0;min-height:0;display:flex;flex-direction:column;padding:9px 10px 7px;position:relative;cursor:pointer;overflow:hidden;outline:none}.dna-card:hover,.dna-card:focus-visible{border-color:#E6A6FF;background:linear-gradient(135deg,rgba(112,56,143,.31),rgba(20,10,35,.42))}.dna-cardhead{display:flex;justify-content:space-between;gap:6px;align-items:center;flex:none}.dna-name{font-weight:750;font-size:12px;color:#F8EBFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dna-loc{font-size:9px;color:#BDA5CF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dna-open{color:#E6A6FF;font-size:17px}.dna-cardbody{flex:1;min-height:0;display:flex;align-items:center;gap:9px}.dna-cardbody svg{width:61%;height:100%;min-width:0;overflow:visible}.dna-cardstats{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.dna-small{font-size:8px;letter-spacing:.4px;text-transform:uppercase;color:#C5ACD6}.dna-big{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.dna-badge{font-size:8px;font-weight:750;line-height:13px;letter-spacing:.3px;white-space:normal}.dna-divider{height:1px;background:rgba(219,99,255,.17)}.dna-foot{height:26px;border-top:1px solid rgba(219,99,255,.19);font-size:9px;color:#C5ACD6;padding-top:5px}.dna-legend{display:flex;gap:12px;align-items:center;white-space:nowrap}.dna-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}.dna-data{display:none!important}.dna-empty{grid-column:1/-1;grid-row:1/-1;align-self:center;text-align:center;color:#C5ACD6;font-size:14px}.dna-tip{position:absolute;z-index:10;pointer-events:none;display:none;width:260px;padding:10px 12px;border:1px solid #AA66D5;background:linear-gradient(145deg,#462653,#21102F);box-shadow:0 6px 22px #0007;border-radius:10px}.dna-tip h3{margin:0 0 5px;color:#F1D9FF;font-size:12px}.dna-tipline{display:flex;justify-content:space-between;gap:6px;font-size:10px;line-height:16px}.dna-tipline span{color:#CDB5DA}.dna-tipline b{white-space:nowrap}.dna-arc{cursor:pointer;outline:none}.dna-arc:hover,.dna-arc:focus-visible{stroke:#FFF!important;stroke-opacity:1!important;filter:drop-shadow(0 0 3px #E6A6FF)}.dna-detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.dna-detailtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}.dna-detailname{font-size:18px;font-weight:750}.dna-detailgrid{display:grid;grid-template-columns:30% minmax(0,1fr);gap:10px;flex:1;min-height:0}.dna-panel{min-height:0;min-width:0;border:1px solid rgba(219,99,255,.24);border-radius:10px;background:rgba(22,11,38,.30);padding:10px;overflow:hidden}.dna-profile{display:flex;flex-direction:column;align-items:center;gap:5px}.dna-profile svg{width:100%;flex:1;min-height:0}.dna-profile .dna-badge{font-size:10px}.dna-right{display:flex;flex-direction:column;gap:7px;min-height:0}.dna-statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}.dna-stat{background:rgba(219,99,255,.065);border:1px solid rgba(219,99,255,.18);border-radius:7px;padding:6px 8px;min-width:0}.dna-stat .dna-big{font-size:17px}.dna-trend{flex:1;min-height:100px;display:flex;flex-direction:column}.dna-trend svg{width:100%;height:100%;min-height:0}.dna-monthhead{font-size:10px;color:#EAC4FA;font-weight:700;display:flex;justify-content:space-between;align-items:center}.dna-monthhead select{font-size:10px;padding:3px 6px}.dna-table{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 0.8fr;gap:3px 8px;font-size:10px;font-variant-numeric:tabular-nums;flex:none}.dna-table span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dna-table span:nth-child(5n+2),.dna-table span:nth-child(5n+3),.dna-table span:nth-child(5n+4),.dna-table span:nth-child(5n+5){text-align:right}.dna-th{font-size:8px;color:#BFA6CE;font-weight:700;text-transform:uppercase;border-bottom:1px solid #B78DCD40;padding-bottom:3px}.dna-diagnosis{font-size:10px;color:#DCC5E7;line-height:1.4;border-top:1px solid rgba(219,99,255,.2);padding-top:6px;flex:none}.dna-diagnosis b{color:#F0C4FF}.dna-hidden{display:none!important} "
+    & " "
+    & "</style> "
+
+VAR _Body =
+    "<div class='dna-head'><div><div class='dna-kicker'>BRANCH INTELLIGENCE / OPERATIONAL SIGNATURE</div><div class='dna-title'>Branch Performance DNA</div><div class='dna-sub'>12-month growth fingerprints · select a branch to explore its performance</div></div><div class='dna-period'>ROLLING REPORTING WINDOW<b>__PERIOD__</b></div></div> "
+    & "<div class='dna-tools'><div class='dna-modes' aria-label='Growth metric'><button data-mode='dual' aria-pressed='true'>Dual performance</button><button data-mode='volume' aria-pressed='false'>Volume</button><button data-mode='value' aria-pressed='false'>Value</button><button data-mode='average' aria-pressed='false'>Avg. transaction</button><button data-mode='share' aria-pressed='false'>Channel share</button></div><div class='dna-filters'><select class='dna-province' aria-label='Province'><option value=''>All provinces</option></select><select class='dna-sort' aria-label='Sort branches'><option value='consistency'>Most consistent</option><option value='strong'>Strongest latest growth</option><option value='weak'>Weakest latest growth</option><option value='volatile'>Most volatile</option><option value='name'>Branch name</option></select></div></div> "
+    & "<div class='dna-gallery'><div class='dna-empty'>Interactive DNA requires script-enabled HTML Content.</div></div><div class='dna-detail dna-hidden'></div> "
+    & "<div class='dna-foot'><div class='dna-legend'><span><i style='background:#66E2BA'></i>Growth</span><span><i style='background:#FF708E'></i>Decline</span><span><i style='background:#BDA9CB'></i>Flat</span><span><i style='background:#61516E'></i>No comparison</span><span class='dna-ringkey'>Outer: value · Inner: volume</span></div><div class='dna-pages'><button data-page='prev' aria-label='Previous page'>‹</button><span class='dna-pageinfo'>—</span><button data-page='next' aria-label='Next page'>›</button></div></div><div class='dna-tip' role='tooltip'></div> "
+
+VAR _JS =
+    "(function(){ "
+    & "var script=document.currentScript,root=script&&script.parentElement;if(!root||!root.classList.contains('dna-root')){var roots=document.querySelectorAll('.dna-root');root=roots[roots.length-1];}if(!root||root.dataset.ready==='1')return;root.dataset.ready='1'; "
+    & "var q=s=>root.querySelector(s),qa=s=>Array.from(root.querySelectorAll(s)),gallery=q('.dna-gallery'),detail=q('.dna-detail'),tip=q('.dna-tip'),province=q('.dna-province'),sort=q('.dna-sort'); "
+    & "var mode='dual',page=0,selected=null,month=12,pageSize=6; "
+    & "var labels={volume:'Transaction volume',value:'Transaction value',average:'Avg. transaction',share:'Branch channel share'},green='#66E2BA',red='#FF708E',neutral='#BDA9CB',missing='#61516E',purple='#DB83FA'; "
+    & "var map=new Map(),months=Array(13).fill('');qa('.dna-data i').forEach(e=>{var d=e.dataset,i=Number(d.i);if(!map.has(d.id))map.set(d.id,{id:d.id,name:d.name||d.id,city:d.city,province:d.province||'Unknown',type:d.type,history:Array(13).fill(null)});months[i]=d.month;map.get(d.id).history[i]={n:Number(d.n)||0,v:Number(d.v)||0,a:Number(d.a)||0};});var data=Array.from(map.values()); "
+    & "Array.from(new Set(data.map(d=>d.province))).sort().forEach(p=>{var o=document.createElement('option');o.value=p;o.textContent=p;province.appendChild(o);}); "
+    & "function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;} "
+    & "function svg(tag,attrs,text){var e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>e.setAttribute(k,attrs[k]));if(text!==undefined)e.textContent=text;return e;} "
+    & "function val(d,i,m){var h=d.history[i];if(!h||h.a<=0)return null;if(m==='volume')return h.n;if(m==='value')return h.v;if(m==='average')return h.n>0?h.v/h.n:null;return h.n/h.a;} "
+    & "function growth(d,i,m){var c=val(d,i,m),p=val(d,i-1,m);return c===null||p===null?null:m==='share'?(c-p)*100:p===0?null:(c-p)/Math.abs(p)*100;} "
+    & "function metrics(){return mode==='dual'?['value','volume']:[mode];} "
+    & "function signal(d,i){var a=metrics().map(m=>growth(d,i,m));if(a.some(x=>x===null))return null;return a.reduce((s,x)=>s+x,0)/a.length;} "
+    & "function stats(d){var valid=0,up=0,down=0,mixed=0,flat=0,seq=[];for(var i=1;i<=12;i++){var a=metrics().map(m=>growth(d,i,m));if(a.some(x=>x===null))continue;valid++;seq.push(signal(d,i));if(a.every(x=>x>0))up++;else if(a.every(x=>x<0))down++;else if(a.every(x=>x===0))flat++;else mixed++;}var mean=seq.length?seq.reduce((s,x)=>s+x,0)/seq.length:0;var volatility=seq.length>1?Math.sqrt(seq.reduce((s,x)=>s+(x-mean)**2,0)/seq.length):null;var status=valid===0?'NO COMPARABLE MONTHS':valid<6?'LIMITED HISTORY':up/valid>=2/3?'CONSISTENT GROWTH':down/valid>=2/3?'DECLINING MOMENTUM':flat===valid?'FLAT PERFORMANCE':'MIXED PERFORMANCE';return {valid,up,down,mixed,flat,volatility,status,color:status==='CONSISTENT GROWTH'?green:status==='DECLINING MOMENTUM'?red:status==='MIXED PERFORMANCE'?'#FFBD73':neutral};} "
+    & "function fmt(x,m,compact){if(x===null||!Number.isFinite(x))return '—';if(m==='share')return (x*100).toFixed(1)+'%';var a=Math.abs(x),prefix=m==='volume'?'':'$';if(compact&&a>=1000){var div=a>=1e9?1e9:a>=1e6?1e6:1e3;return (x<0?'−':'')+prefix+(a/div).toFixed(1)+(div===1e9?'B':div===1e6?'M':'K');}return (x<0?'−':'')+prefix+a.toLocaleString('en-US',{maximumFractionDigits:m==='volume'?0:2,minimumFractionDigits:m==='volume'?0:2});} "
+    & "function gfmt(x,m){return x===null?'—':(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)+(m==='share'?' pp':'%');} "
+    & "function col(x){return x===null?missing:x>0?green:x<0?red:neutral;} "
+    & "function opacity(x){return x===null?.47:x===0?.55:.42+.58*Math.min(Math.abs(x)/(mode==='share'?10:20),1);} "
+    & "function hide(){tip.style.display='none';} "
+    & "function tipline(k,v){var row=el('div','dna-tipline');row.append(el('span','',k),el('b','',v));tip.append(row);} "
+    & "function show(d,i,m,anchor){tip.replaceChildren(el('h3','',d.name+' · '+months[i]));tipline('Metric',labels[m]);tipline('Current',fmt(val(d,i,m),m,false));tipline('Previous',fmt(val(d,i-1,m),m,false));var a=val(d,i,m),b=val(d,i-1,m);tipline('Absolute change',a===null||b===null?'—':m==='share'?gfmt((a-b)*100,m):fmt(a-b,m,false));tipline('Monthly change',gfmt(growth(d,i,m),m));tipline('Comparison',growth(d,i,m)===null?'Unavailable':'Available');tip.style.display='block';var rr=root.getBoundingClientRect(),ar=anchor.getBoundingClientRect(),sx=rr.width/root.offsetWidth||1,sy=rr.height/root.offsetHeight||1;tip.style.left=Math.max(6,Math.min(root.clientWidth-tip.offsetWidth-6,(ar.right-rr.left)/sx+8))+'px';tip.style.top=Math.max(6,Math.min(root.clientHeight-tip.offsetHeight-6,(ar.top-rr.top)/sy))+'px';} "
+    & "function arc(cx,cy,r,start,end){var p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];var a=p(start),b=p(end);return 'M '+a[0]+' '+a[1]+' A '+r+' '+r+' 0 0 1 '+b[0]+' '+b[1];} "
+    & "function ring(d,large){var s=stats(d),v=svg('svg',{viewBox:'0 0 200 200',role:'group','aria-label':d.name+' monthly performance fingerprint'}),ms=metrics();v.append(svg('circle',{cx:100,cy:100,r:83,fill:'none',stroke:'#C28DDC','stroke-opacity':'.18','stroke-dasharray':'2 4'}),svg('circle',{cx:100,cy:100,r:35,fill:'#20112F','fill-opacity':'.6',stroke:'#D5A1F2','stroke-opacity':'.22'}));for(let i=1;i<=12;i++){var ang=-90+(i-1)*30,rad=ang*Math.PI/180;v.append(svg('text',{x:100+91*Math.cos(rad),y:103+91*Math.sin(rad),'text-anchor':'middle',fill:'#BFA5CE','font-size':'7.5'},(months[i]||'').slice(0,3).toUpperCase()));ms.forEach((m,j)=>{var g=growth(d,i,m),r=ms.length===2?(j===0?68:49):60;var half=ms.length===2?(j===0?8.5:6.5):5;var path=svg('path',{d:arc(100,100,r,ang-half,ang+half),fill:'none',stroke:col(g),'stroke-opacity':opacity(g),'stroke-width':ms.length===2?12:19,'stroke-linecap':'round',class:'dna-arc',tabindex:'0','aria-label':months[i]+' '+labels[m]+' '+gfmt(g,m),'data-month':i,'data-ring':m});if(large&&i===month)path.setAttribute('stroke-width',ms.length===2?14:21);path.addEventListener('mouseenter',()=>show(d,i,m,path));path.addEventListener('mouseleave',hide);path.addEventListener('focus',()=>show(d,i,m,path));path.addEventListener('blur',hide);function open(e){e.stopPropagation();selected=d;month=i;render();}path.addEventListener('click',open);path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e);}});v.append(path);});}v.append(svg('text',{x:100,y:102,'text-anchor':'middle',fill:s.color,'font-size':'25','font-weight':'800'},s.valid?s.up+'/'+s.valid:'—'),svg('text',{x:100,y:116,'text-anchor':'middle',fill:'#CBB0D8','font-size':'7','font-weight':'700'},mode==='dual'?'DUAL GROWTH':'GROWTH MONTHS'));return v;} "
+    & "function stat(k,v,c){var box=el('div');box.append(el('div','dna-small',k));var b=el('div','dna-big',v);b.style.color=c||'#F5E6FB';box.append(b);return box;} "
+    & "function card(d){var s=stats(d),c=el('div','dna-card');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Open '+d.name+' performance profile');var h=el('div','dna-cardhead'),t=el('div');t.style.minWidth='0';t.append(el('div','dna-name',d.name),el('div','dna-loc',[d.city,d.province].filter(Boolean).join(' · ')));h.append(t,el('div','dna-open','↗'));var body=el('div','dna-cardbody'),right=el('div','dna-cardstats'),ms=metrics();ms.forEach(m=>{var g=growth(d,12,m);right.append(stat((m==='share'?'Share':m==='average'?'Avg. ticket':m)+' · latest MoM',gfmt(g,m),col(g)));});right.append(el('div','dna-divider'));var badge=el('div','dna-badge',s.status);badge.style.color=s.color;right.append(badge,el('div','dna-small',s.valid+' / 12 comparable months'));body.append(ring(d,false),right);c.append(h,body);function open(){selected=d;month=12;render();}c.addEventListener('click',open);c.addEventListener('keydown',e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open();}});return c;} "
+    & "function scope(){return data.filter(d=>!province.value||d.province===province.value);} "
+    & "function sorted(){var x=scope();return x.sort((a,b)=>{var A=stats(a),B=stats(b),v=0;var ac=signal(a,12),bc=signal(b,12);if(sort.value==='consistency')v=(B.valid?B.up/B.valid:-1)-(A.valid?A.up/A.valid:-1)||B.valid-A.valid;else if(sort.value==='strong')v=(bc??-Infinity)-(ac??-Infinity);else if(sort.value==='weak')v=(ac??Infinity)-(bc??Infinity);else if(sort.value==='volatile')v=(B.volatility??-Infinity)-(A.volatility??-Infinity);return v||a.name.localeCompare(b.name)||a.id.localeCompare(b.id);});} "
+    & "function renderGallery(){gallery.replaceChildren();var a=sorted(),pages=Math.max(1,Math.ceil(a.length/pageSize));page=Math.max(0,Math.min(page,pages-1));a.slice(page*pageSize,page*pageSize+pageSize).forEach(d=>gallery.append(card(d)));if(!a.length)gallery.append(el('div','dna-empty','No active branches or reporting month in the selected scope.'));q('.dna-pageinfo').textContent=a.length?(page*pageSize+1)+'–'+Math.min((page+1)*pageSize,a.length)+' of '+a.length:'0 branches';q('[data-page=prev]').disabled=page===0;q('[data-page=next]').disabled=page>=pages-1;} "
+    & "function trend(d){var v=svg('svg',{viewBox:'0 0 650 126',preserveAspectRatio:'none','aria-label':'Monthly growth trend'}),ms=metrics(),all=ms.flatMap(m=>Array.from({length:12},(_,i)=>growth(d,i+1,m))).filter(x=>x!==null);var max=Math.max(1,...all.map(Math.abs)),x=i=>32+(i-1)*54,y=g=>56-g/max*42;[-1,0,1].forEach(t=>{var yy=y(t*max);v.append(svg('line',{x1:32,x2:626,y1:yy,y2:yy,stroke:'#D5A1F2','stroke-opacity':t===0?.5:.15,'stroke-dasharray':'3 4'}),svg('text',{x:28,y:yy+3,'text-anchor':'end',fill:'#BAA1CC','font-size':'8'},(t*max).toFixed(0)));});var xx=x(month);v.append(svg('rect',{x:xx-13,y:8,width:26,height:91,rx:4,fill:'#DB63FF','fill-opacity':'.11'}));ms.forEach((m,j)=>{var path='',start=true;for(var i=1;i<=12;i++){var g=growth(d,i,m);if(g===null){start=true;continue;}path+=(start?'M':'L')+x(i)+' '+y(g)+' ';start=false;}var color=j===0?purple:green;v.append(svg('path',{d:path,fill:'none',stroke:color,'stroke-width':'2','stroke-linejoin':'round'}));for(var i=1;i<=12;i++){var g=growth(d,i,m);if(g===null)continue;var pt=svg('circle',{cx:x(i),cy:y(g),r:i===month?4.5:3,fill:color,stroke:i===month?'#FFF':color,'stroke-width':'1',tabindex:'0',class:'dna-arc','aria-label':months[i]+' '+labels[m]+' '+gfmt(g,m)});let ii=i;pt.addEventListener('mouseenter',()=>show(d,ii,m,pt));pt.addEventListener('mouseleave',hide);pt.addEventListener('focus',()=>show(d,ii,m,pt));pt.addEventListener('blur',hide);function choose(){month=ii;render();}pt.addEventListener('click',choose);pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});v.append(pt);}});for(var i=1;i<=12;i++)v.append(svg('text',{x:x(i),y:116,'text-anchor':'middle','font-size':'8.5',fill:'#C5ACD6'},(months[i]||'').slice(0,3)));return v;} "
+    & "function renderDetail(){var d=selected,s=stats(d);detail.replaceChildren();var top=el('div','dna-detailtop'),title=el('div');title.append(el('div','dna-detailname',d.name),el('div','dna-loc',[d.city,d.province,d.type].filter(Boolean).join(' · ')));var back=el('button','','‹ All branches');back.addEventListener('click',()=>{selected=null;render();});top.append(title,back);var grid=el('div','dna-detailgrid'),left=el('div','dna-panel dna-profile'),right=el('div','dna-panel dna-right');left.append(el('div','dna-small','12-MONTH PERFORMANCE FINGERPRINT'),ring(d,true));var badge=el('div','dna-badge',s.status);badge.style.color=s.color;left.append(badge,el('div','dna-loc',s.up+' growth · '+s.down+' decline · '+s.mixed+' mixed · '+s.flat+' flat'),el('div','dna-small',s.valid+' / 12 comparable months · click a segment'));var st=el('div','dna-statgrid');var a=stat('Growth consistency',s.valid?(100*s.up/s.valid).toFixed(1)+'%':'—',s.color);a.className='dna-stat';st.append(a);var ms=metrics(),next=mode==='dual'?['volume','value']:[mode];next.forEach(m=>{var b=stat((m==='share'?'Share':m==='average'?'Avg. ticket':m)+' · '+months[month],gfmt(growth(d,month,m),m),col(growth(d,month,m)));b.className='dna-stat';st.append(b);});if(mode!=='dual'){var b=stat('Volatility · SD',s.volatility===null?'—':s.volatility.toFixed(1)+(mode==='share'?' pp':'%'));b.className='dna-stat';st.append(b);}right.append(st);var tr=el('div','dna-trend');tr.append(el('div','dna-small',mode==='dual'?'MONTHLY GROWTH (%) · PURPLE VALUE / GREEN VOLUME':'MONTHLY CHANGE ('+(mode==='share'?'PP':'%')+') · CLICK A POINT'),trend(d));right.append(tr);var mh=el('div','dna-monthhead','MONTHLY TRANSACTION DETAILS'),sel=el('select');sel.setAttribute('aria-label','Detail month');for(var i=1;i<=12;i++){var o=el('option','',months[i]);o.value=i;sel.append(o);}sel.value=month;sel.addEventListener('change',()=>{month=Number(sel.value);render();});mh.append(sel);right.append(mh);var table=el('div','dna-table');['Metric','Current','Previous','Abs. change','MoM'].forEach(x=>table.append(el('span','dna-th',x)));Object.keys(labels).forEach(m=>{var c=val(d,month,m),p=val(d,month-1,m),g=growth(d,month,m);var arr=[labels[m],fmt(c,m,true),fmt(p,m,true),c===null||p===null?'—':m==='share'?gfmt((c-p)*100,m):fmt(c-p,m,true),gfmt(g,m)];arr.forEach((x,j)=>{var e=el('span','',x);if(j===4)e.style.color=col(g);e.title=j===1?fmt(c,m,false):j===2?fmt(p,m,false):x;table.append(e);});});right.append(table);var diag=el('div','dna-diagnosis');diag.append(el('b','','Performance diagnosis · '));var g1=growth(d,month,'volume'),g2=growth(d,month,'value'),ga=growth(d,month,'average');var msg=s.valid?`${s.up} of ${s.valid} comparable months showed ${mode==='dual'?'growth in both measures':'growth in '+labels[mode].toLowerCase()}. `:'No comparable months in this window. ';if(g1===null||g2===null)msg+='Selected month has insufficient comparative volume/value data.';else if(g1>0&&g2>0)msg+='Selected month: both volume and value increased.';else if(g1<0&&g2<0)msg+='Selected month: both volume and value declined.';else msg+='Selected month: volume and value moved differently or were flat.';if(ga!==null&&ga!==0)msg+=' Average ticket '+(ga>0?'rose ':'fell ')+Math.abs(ga).toFixed(1)+'%.';diag.append(document.createTextNode(msg));right.append(diag);grid.append(left,right);detail.append(top,grid);} "
+    & "function render(){hide();q('.dna-ringkey').textContent=mode==='dual'?'Outer: value · Inner: volume · intensity caps at 20%':labels[mode]+' · intensity caps at '+(mode==='share'?'10 pp':'20%');gallery.classList.toggle('dna-hidden',!!selected);detail.classList.toggle('dna-hidden',!selected);q('.dna-pages').classList.toggle('dna-hidden',!!selected);q('.dna-sort').disabled=!!selected;if(selected)renderDetail();else renderGallery();} "
+    & "qa('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;page=0;qa('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();}));province.addEventListener('change',()=>{selected=null;page=0;render();});sort.addEventListener('change',()=>{page=0;render();});q('[data-page=prev]').addEventListener('click',()=>{page--;render();});q('[data-page=next]').addEventListener('click',()=>{page++;render();}); "
+    & "var fit=root.parentElement,raf=0;function resize(){raf=0;var w=fit.clientWidth,h=fit.clientHeight;if(!w||!h)return;var scale=Math.min(w/1060,h/560);root.style.width=w/scale+'px';root.style.height=h/scale+'px';root.style.transform='scale('+scale+')';hide();}function schedule(){if(!raf)raf=requestAnimationFrame(resize);}resize();if(typeof ResizeObserver!=='undefined'){var observer=new ResizeObserver(schedule);observer.observe(fit);}else window.addEventListener('resize',schedule);render(); "
+    & "})(); "
+
+RETURN
+    _CSS
+    & "<div class='dna-fit'><div class='dna-root'>"
+    & SUBSTITUTE ( _Body, "__PERIOD__", _PeriodText )
+    & "<div class='dna-data' aria-hidden='true'>" & _Data & "</div>"
+    & "<script type='text/javascript'>" & _JS & "</script>"
+    & "</div></div>"
