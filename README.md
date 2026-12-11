@@ -46,18 +46,27 @@ Dashboard previews and video demonstrations will be added to this repository as 
 
 ## Data model
 
-The documented project design uses a dimensional analytical model:
+The Power BI semantic model contains **13 tables: 5 dimension tables, 7 fact tables and 1 dedicated measures table**. It combines detailed account, transaction and loan data with monthly analytical fact tables.
 
-| Dimension tables | Fact tables |
-| --- | --- |
-| DimDate | FactAccount |
-| DimCustomer | FactLoan |
-| DimBranch | FactTransaction |
-| DimProduct | |
+| Table | Category | Analytical purpose |
+| --- | --- | --- |
+| `DimDate` | Dimension | Calendar and reporting-period analysis |
+| `DimCustomer` | Dimension | Customer attributes and segmentation |
+| `DimSegment` | Dimension | Customer segment classification |
+| `DimProduct` | Dimension | Banking products and product categories |
+| `DimBranch` | Dimension | Branch attributes and geographical analysis |
+| `FactAccount` | Detailed fact | Account-level balances and account information |
+| `FactTransaction` | Detailed fact | Transaction amounts, channels and activity |
+| `FactLoan` | Detailed fact | Loan-level principal, outstanding balances and repayment risk |
+| `FactFinancialMonthly` | Monthly fact | Financial performance, income, expenses and equity |
+| `FactAccountMonthly` | Monthly fact | Account counts and monthly closing balances |
+| `FactCustomerMonthly` | Monthly fact | Monthly customer counts by analytical dimensions |
+| `FactLoanMonthly` | Monthly fact | Monthly loan counts, outstanding balances and risk classifications |
+| `All Measures` | Measures table | Central organization of DAX calculations and report measures |
 
 Geographic hierarchy: `Country → Province → City → Branch`.
 
-The semantic model and calculation definitions will be documented in more detail as portfolio assets are added.
+The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. A model-view screenshot and further documentation of relationship keys and measure definitions will be added during the portfolio release.
 
 ## Key performance indicators
 
@@ -112,6 +121,8 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Demonstrate Deposit Intelligence Hub
 - [x] Demonstrate Branch Performance
 - [x] Prepare edited dashboard recordings
+- [ ] Capture high-resolution screenshots of all five demonstrated dashboard pages and the data model
+- [ ] Create the professional project cover image using an actual dashboard screenshot
 - [ ] Add dashboard screenshots and video links
 - [ ] Document selected DAX measures and SQL logic
 - [ ] Document the data model and analytical findings
