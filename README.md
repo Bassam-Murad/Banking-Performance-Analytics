@@ -1,6 +1,6 @@
 # Banking Performance Analytics
 
-![Banking Performance Analytics promotional cover](assets/cover.png)
+![Banking Performance Analytics promotional cover](Banking_GitHub_Assets/assets/cover.png)
 
 *Promotional cover artwork; the gallery below contains actual Power BI screenshots.*
 
@@ -18,7 +18,7 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
 
-The gallery below presents the five demonstrated analytical pages. Images are prepared for upload under `assets/`; video demonstrations will be added separately.
+The gallery below presents the five demonstrated analytical pages. All eight portfolio images are stored under `Banking_GitHub_Assets/assets/`; video demonstrations will be added separately.
 
 ## Business objectives
 
@@ -47,27 +47,27 @@ Five actual Power BI report pages, presented using original dashboard captures o
 ### 01 · Executive Summary
 Executive KPIs, net profit variance ticker, profitability trends, provincial profit contribution, credit risk and liquidity analysis.
 
-[![Executive Summary](assets/screenshots/01-executive-summary.png)](assets/screenshots/01-executive-summary.png)
+[![Executive Summary](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)
 
 ### 02 · Financial Performance
 Financial profit architecture, income and expense flows, profit change attribution and financial efficiency.
 
-[![Financial Performance](assets/screenshots/02-financial-performance.png)](assets/screenshots/02-financial-performance.png)
+[![Financial Performance](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)
 
 ### 03 · Loan Portfolio
 Credit portfolio KPIs, loan exposure and risk landscape, loan intelligence assistant and origination momentum.
 
-[![Loan Portfolio](assets/screenshots/03-loan-portfolio.png)](assets/screenshots/03-loan-portfolio.png)
+[![Loan Portfolio](Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)](Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)
 
 ### 04 · Deposit Intelligence Hub
 Deposit growth, concentration by province, geographic drill-down and monthly balance change drivers.
 
-[![Deposit Intelligence Hub](assets/screenshots/04-deposit-intelligence-hub.png)](assets/screenshots/04-deposit-intelligence-hub.png)
+[![Deposit Intelligence Hub](Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)](Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)
 
 ### 05 · Branch Performance
 Comparative branch rankings, transaction channel performance and branch performance DNA.
 
-[![Branch Performance](assets/screenshots/05-branch-performance.png)](assets/screenshots/05-branch-performance.png)
+[![Branch Performance](Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)](Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)
 
 ## Video demonstration
 
@@ -107,13 +107,13 @@ Geographic hierarchy: `Country → Province → City → Branch`.
 
 The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. Further documentation of relationship keys and measure definitions will be added during the portfolio release.
 
-[![Power BI semantic model](assets/screenshots/06-data-modeling.png)](assets/screenshots/06-data-modeling.png)
+[![Power BI semantic model](Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)](Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)
 
 ## DAX measures organization
 
 The dedicated `All Measures` table uses display folders for analytical pages, core KPIs and custom HTML components such as charts, filters, KPI cards and navigation.
 
-[![DAX measures organization](assets/screenshots/07-dax-measures-organization.png)](assets/screenshots/07-dax-measures-organization.png)
+[![DAX measures organization](Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)](Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
 
 ## Key performance indicators
 
@@ -148,9 +148,10 @@ The dedicated `All Measures` table uses display folders for analytical pages, co
 ```text
 Banking-Performance-Analytics/
 ├── README.md
-├── assets/
-│   ├── cover.png
-│   └── screenshots/ # Five report pages, data model and DAX organization
+├── Banking_GitHub_Assets/
+│   └── assets/
+│       ├── cover.png
+│       └── screenshots/ # Five report pages, data model and DAX organization
 ├── demo/            # Recorded demonstrations
 ├── data/            # Synthetic sample data
 ├── dashboard/       # Shareable report artifacts, if available
@@ -175,7 +176,8 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Create professional promotional cover artwork
 - [x] Prepare seven standardized dashboard and technical screenshots
 - [x] Prepare README dashboard gallery and technical image references
-- [ ] Upload cover and screenshots to assets/ and verify rendered gallery
+- [x] Upload cover and seven screenshots and verify repository image paths
+- [ ] Visually confirm gallery rendering in GitHub
 - [ ] Add video links
 - [ ] Document selected DAX measures and SQL logic
 - [ ] Document the data model and analytical findings
