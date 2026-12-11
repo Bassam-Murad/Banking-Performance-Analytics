@@ -40,6 +40,10 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 The files are hosted as GitHub Release assets rather than committed into the repository. Access remains restricted while the repository is private. Workbook contents, source path configuration and refresh behavior are pending validation. See [dataset inventory](data/README.md) and [report setup notes](dashboard/README.md).
 
+## Interactive web dashboard — prototype
+
+[Open the standalone Executive Summary source](projects/interactive-banking.html). Download the repository ZIP and open this HTML file in a browser for a private interactive preview. The project page links to it directly. It embeds 1,782 aggregated month/branch/segment records derived from the original Excel workbooks (January 2024–September 2026; 18 branches, three segments). No customer-level data or external service is required. Five cascading filters, six dynamic KPIs, trend and contribution charts, and branch comparisons are implemented. Other pages and exact PBIX parity remain pending. [Data layer and validation notes](documentation/web-dashboard.md).
+
 ## Dashboard showcase
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
