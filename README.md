@@ -1,6 +1,10 @@
 # Banking Performance Analytics
 
-[![Banking Performance Analytics promotional cover](Banking_GitHub_Assets/assets/cover.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/cover.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/cover.png">
+    <img src="/Banking_GitHub_Assets/assets/cover.png" alt="Banking Performance Analytics promotional cover" width="1000">
+  </a>
+</p>
 
 *Promotional cover artwork; the gallery below contains actual Power BI screenshots.*
 
@@ -68,35 +72,55 @@ Five actual Power BI report pages, presented using original dashboard captures o
 ### 01 · Executive Summary
 Executive KPIs, net profit variance ticker, profitability trends, provincial profit contribution, credit risk and liquidity analysis.
 
-[![Executive Summary](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png" alt="Executive Summary" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)
 
 ### 02 · Financial Performance
 Financial profit architecture, income and expense flows, profit change attribution and financial efficiency.
 
-[![Financial Performance](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png" alt="Financial Performance" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)
 
 ### 03 · Loan Portfolio
 Credit portfolio KPIs, loan exposure and risk landscape, loan intelligence assistant and origination momentum.
 
-[![Loan Portfolio](Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png" alt="Loan Portfolio" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)
 
 ### 04 · Deposit Intelligence Hub
 Deposit growth, concentration by province, geographic drill-down and monthly balance change drivers.
 
-[![Deposit Intelligence Hub](Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png" alt="Deposit Intelligence Hub" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)
 
 ### 05 · Branch Performance
 Comparative branch rankings, transaction channel performance and branch performance DNA.
 
-[![Branch Performance](Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png" alt="Branch Performance" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)
 
@@ -104,7 +128,11 @@ Comparative branch rankings, transaction channel performance and branch performa
 
 Explore the five analytical pages of the original Power BI report, including interactive filters, drill-downs, custom tooltips and advanced visualizations.
 
-[![Download the Banking Performance Analytics video](Banking_GitHub_Assets/assets/cover.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4">
+    <img src="/Banking_GitHub_Assets/assets/cover.png" alt="Download the Banking Performance Analytics video" width="1000">
+  </a>
+</p>
 
 **[Download Banking Performance Analytics (MP4)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)** · 22.07 MB
 
@@ -148,7 +176,11 @@ Geographic hierarchy: `Country → Province → City → Branch`.
 
 The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. Further documentation of relationship keys and measure definitions will be added during the portfolio release.
 
-[![Power BI semantic model](Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png" alt="Power BI semantic model" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)
 
@@ -156,7 +188,11 @@ The model uses shared dimensions across detailed and monthly fact tables, with a
 
 The dedicated `All Measures` table uses display folders for analytical pages, core KPIs and custom HTML components such as charts, filters, KPI cards and navigation.
 
-[![DAX measures organization](Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
+<p align="center">
+  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png">
+    <img src="/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png" alt="DAX measures organization" width="820">
+  </a>
+</p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
 
