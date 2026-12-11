@@ -190,7 +190,7 @@ The Power BI semantic model contains **13 tables: 5 dimension tables, 7 fact tab
 
 Geographic hierarchy: `Country → Province → City → Branch`.
 
-The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. Further documentation of relationship keys and measure definitions will be added during the portfolio release.
+The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. See the [semantic model and architecture](documentation/data-model.md) and [data dictionary](documentation/data-dictionary.md) for documented table purposes, known column references and metric definitions. Exact relationship properties and source mappings remain pending model inspection.
 
 <p align="center">
   <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png">
@@ -211,6 +211,21 @@ The dedicated `All Measures` table uses display folders for analytical pages, co
 </p>
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
+
+## Architecture, reproducibility and security
+
+| Documentation | Scope |
+| --- | --- |
+| [Semantic model and architecture](documentation/data-model.md) | 13-table design, logical data flow and temporal semantics |
+| [Data dictionary](documentation/data-dictionary.md) | Source-grounded field inventory and KPI definitions |
+| [Local setup and refresh guide](documentation/refresh-guide.md) | Download, configure source paths and validate report refresh |
+| [Row-level security — proposed deployment design](documentation/row-level-security.md) | Dynamic branch-level authorization and planned security tests |
+
+### Row-level security (RLS)
+
+The current report is a synthetic-data Desktop portfolio and is not deployed to Power BI Service or Report Server. RLS is deliberately deferred, not implemented. For a future governed deployment, the proposed dynamic RLS design maps user identities to authorized branches: executives receive explicitly granted network access, regional managers receive their assigned province(s), and branch managers receive their assigned branch(es). Unmapped users receive no business rows. The design must be validated across detailed and monthly facts and customer scope before service deployment.
+
+See the [RLS design, illustrative DAX and planned acceptance tests](documentation/row-level-security.md).
 
 ## Key performance indicators
 
@@ -282,11 +297,13 @@ This structure describes the intended portfolio release; files will be added pro
 - [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
 - [x] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document their filenames under data/
 - [x] Upload Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
-- [ ] Document data source paths, refresh instructions and data dictionary
+- [x] Document known field definitions and local refresh procedure
+- [ ] Inspect exact Power Query source paths, workbook sheets and complete metadata
 - [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
 - [x] Document and integrate seven selected DAX/HTML visual measures
 - [ ] Document SQL logic if supplied and validate selected measures in Power BI
-- [ ] Document the data model and analytical findings
+- [x] Document semantic model architecture and proposed RLS design (not implemented)
+- [ ] Verify actual relationships and quantified analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
 - [ ] Complete final privacy and portfolio review
 
