@@ -83,9 +83,11 @@ Comparative branch rankings, transaction channel performance and branch performa
 
 Explore the five analytical pages of the original Power BI report, including interactive filters, drill-downs, custom tooltips and advanced visualizations.
 
-[![Watch the Banking Performance Analytics video](Banking_GitHub_Assets/assets/cover.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/demo/Banking_Performance_Analytics.mp4)
+[![Download the Banking Performance Analytics video](Banking_GitHub_Assets/assets/cover.png)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)
 
-**[Watch Banking Performance Analytics (MP4)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/demo/Banking_Performance_Analytics.mp4)** · 22.07 MB
+**[Download Banking Performance Analytics (MP4)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)** · 22.07 MB
+
+The original-quality MP4 exceeds GitHub's 10 MB file-preview limit. Download it to watch locally; an online playback link may be added separately.
 
 [Video demonstration details](demo/README.md)
 
