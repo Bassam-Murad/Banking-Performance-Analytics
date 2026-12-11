@@ -142,6 +142,22 @@ The original-quality MP4 exceeds GitHub's 10 MB file-preview limit. Download it 
 
 The recording uses synthetic data and has been edited for presentation; it is not a report performance benchmark.
 
+## Technical showcase — DAX and custom visuals
+
+Seven original DAX measures demonstrate the use of filter-aware calculations, HTML/CSS layouts, animation, JavaScript interactions and SVG chart rendering.
+
+| Selected implementation | Source code |
+| --- | --- |
+| Branch Profit News Ticker | [View DAX](dax/executive-summary/branch-profit-news-ticker.dax) |
+| Financial Performance KPIs | [View DAX](dax/financial-performance/financial-performance-kpis.dax) |
+| Financial Profit Change Attribution | [View DAX](dax/financial-performance/profit-change-attribution.dax) |
+| Loan Intelligence Assistant | [View DAX](dax/loan-portfolio/loan-intelligence-assistant.dax) |
+| Deposit Growth Drivers | [View DAX](dax/deposit-intelligence/deposit-growth-drivers.dax) |
+| Branch Performance Intelligence | [View DAX](dax/branch-performance/branch-performance-intelligence.dax) |
+| Branch Performance DNA | [View DAX](dax/branch-performance/branch-performance-dna.dax) |
+
+[Read the technical showcase, dependencies and implementation notes](dax/README.md). The original expressions are preserved; Power BI runtime validation is pending.
+
 ## Advanced report features
 
 - Custom HTML, CSS and SVG visuals driven by DAX measures.
@@ -268,7 +284,8 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Upload Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
 - [ ] Document data source paths, refresh instructions and data dictionary
 - [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
-- [ ] Document selected DAX measures and SQL logic
+- [x] Document and integrate seven selected DAX/HTML visual measures
+- [ ] Document SQL logic if supplied and validate selected measures in Power BI
 - [ ] Document the data model and analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
 - [ ] Complete final privacy and portfolio review
