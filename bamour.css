@@ -255,9 +255,48 @@ body.banking-theme{--accent:#db83fa;--sidebar-bg:#130e1c;--sidebar-ink:#f6edff;-
 .bamour .nav-chevron svg,.bamour .drawer-arrow svg,.bamour .collapse-nav svg{stroke:currentColor}
 .bamour .viewer-bottom #previous,.bamour .viewer-bottom #next{color:var(--accent)}
 
-/* Theme-matched native scrollbars, including the sidebar and screenshot viewer. */
-:root{--scroll-thumb:#d5c66b;--scroll-hover:#fff078;--scroll-track:#16150f;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
-body.banking-theme{--scroll-thumb:#a65bca;--scroll-hover:#db83fa;--scroll-track:#21132f}
-html:has(body.banking-theme){--scroll-thumb:#a65bca;--scroll-hover:#db83fa;--scroll-track:#21132f}
+
+/* Scrollbar tokens applied at the root, not only to body. */
+:root{--scroll-thumb:#727276;--scroll-hover:#a2a2a7;--scroll-track:#151515;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+html[data-site-theme="banking"],html:has(body.banking-theme),body.banking-theme{--scroll-thumb:#9869ba;--scroll-hover:#cb9fe7;--scroll-track:#20142d}
 .bamour,.bamour *{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
-@supports selector(::-webkit-scrollbar){html,.bamour,.bamour *{scrollbar-width:auto;scrollbar-color:auto}::-webkit-scrollbar{width:12px;height:10px}::-webkit-scrollbar-track{background:var(--scroll-track)}::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:3px solid var(--scroll-track);border-radius:10px}::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--scroll-hover)}::-webkit-scrollbar-corner{background:var(--scroll-track)}::-webkit-scrollbar-button{display:none;width:0;height:0}}
+@supports selector(::-webkit-scrollbar){
+html,.bamour,.bamour *{scrollbar-width:auto;scrollbar-color:auto}
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--scroll-track)}
+::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:3px solid var(--scroll-track);border-radius:10px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--scroll-hover)}
+::-webkit-scrollbar-corner{background:var(--scroll-track)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+}
+/* Explicit root fallback for Chromium's viewport scrollbar. */
+html[data-site-theme="banking"]::-webkit-scrollbar-track{background:#20142d}
+html[data-site-theme="banking"]::-webkit-scrollbar-thumb{background:#9869ba;border-color:#20142d}
+html[data-site-theme="banking"]::-webkit-scrollbar-thumb:hover{background:#cb9fe7}
+/* Selected project workspace: full-width, distinct from the portfolio menu. */
+.banking-theme:not(.nav-collapsed){--side-width:246px}
+.banking-theme .sidebar{background:linear-gradient(175deg,#1b1226 0%,#130e1c 55%,#130e1c 100%);border-right-color:#62467866}
+.banking-theme .project-drawer{margin-left:12px;padding-left:7px}
+.banking-theme .project-drawer .project-nav-link.sub-active{font-size:11px;line-height:1.45;border:1px solid #c48be64a;background:#c48be610;color:#e4b8f8}
+.banking-theme .project-context{margin:13px 0 0;padding:11px 6px 5px;border-top:1px solid #c48be62e;flex-shrink:0}
+.context-kicker{display:flex;align-items:center;gap:7px;color:#c49edb;font-size:8px;font-weight:700;letter-spacing:.14em}
+.context-dot{height:6px;width:6px;border-radius:50%;background:#db83fa;box-shadow:0 0 8px #db83fa66}
+.context-number{margin-left:auto;color:#a58ab8;font-variant-numeric:tabular-nums}
+.context-project{display:flex;gap:9px;align-items:center;margin:9px 0;padding:9px 7px;border:1px solid #b87ae53b;border-radius:9px;background:linear-gradient(125deg,#b87ae51b,#b87ae505);color:#f5eaff}
+.context-bank{width:32px;height:32px;flex:none;display:grid;place-items:center;border:1px solid #d6a4fa33;background:#bc81e514;border-radius:7px;color:#db83fa}
+.context-project b{font-size:11px;line-height:1.3;font-weight:650;display:block}
+.context-project small{display:block;font-size:7px;letter-spacing:.09em;color:#bfa2d3;margin-top:4px}
+.context-launch{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:8px 9px;border:1px solid #b87ae56b;background:#b87ae523;border-radius:7px;color:#e9c7ff;font-size:11px;font-weight:650}
+.context-launch svg:last-child{margin-left:auto}
+.context-launch:hover,.context-launch:focus-visible{background:#b87ae539;border-color:#db83fa}
+.project-context .case-nav{gap:2px}
+.context-group{color:#9f86b4;font-size:8px;font-weight:700;letter-spacing:.12em;margin:9px 5px 3px}
+.project-context .case-nav a{display:grid;grid-template-columns:17px minmax(0,1fr) 7px;align-items:center;gap:8px;padding:7px 6px;margin:0;border:1px solid transparent;border-radius:6px;color:#c5b4d1;font-size:11px;line-height:1.25}
+.project-context .case-nav a:hover,.project-context .case-nav a:focus-visible{background:#b87ae510;color:#f5eaff}
+.project-context .case-nav a.current{background:linear-gradient(90deg,#bd79ee26,#bd79ee08);border-color:#bd79ee44;border-left-color:#db83fa;color:#f5eaff}
+.project-context .case-icon{color:#b09ac6}
+.project-context .case-nav a.current .case-icon{color:#db83fa}
+.case-indicator{height:5px;width:5px;border-radius:50%;justify-self:center}
+.project-context .case-nav a.current .case-indicator{background:#db83fa;box-shadow:0 0 7px #db83fa77}
+.nav-collapsed .project-context{display:none}
+@media(max-width:760px){.banking-theme:not(.nav-collapsed){--side-width:246px}.banking-theme.nav-collapsed{--side-width:0px}.banking-theme.nav-collapsed .project-context{display:revert}.banking-theme .sidebar{background:linear-gradient(175deg,#1b1226,#130e1c)}}
