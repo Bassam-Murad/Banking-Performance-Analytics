@@ -17,4 +17,8 @@ This directory documents the original `.pbix` report hosted in GitHub Release v1
 
 These are preliminary instructions; exact source configuration and refresh validation are pending inspection of the original files. Review the report and all connections for sensitive information before public release.
 
+[Detailed local setup and refresh guide](../documentation/refresh-guide.md) · [Proposed RLS deployment design](../documentation/row-level-security.md)
+
+RLS is intentionally not configured in this unpublished Desktop portfolio; proposed security rules are documentation only.
+
 [Return to the project overview](../README.md)
