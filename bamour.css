@@ -254,3 +254,10 @@ body.banking-theme{--accent:#db83fa;--sidebar-bg:#130e1c;--sidebar-ink:#f6edff;-
 .bamour .collapse-nav:hover,.bamour .collapse-nav:focus-visible,.bamour .mobile-menu:hover,.bamour .mobile-menu:focus-visible{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .bamour .nav-chevron svg,.bamour .drawer-arrow svg,.bamour .collapse-nav svg{stroke:currentColor}
 .bamour .viewer-bottom #previous,.bamour .viewer-bottom #next{color:var(--accent)}
+
+/* Theme-matched native scrollbars, including the sidebar and screenshot viewer. */
+:root{--scroll-thumb:#d5c66b;--scroll-hover:#fff078;--scroll-track:#16150f;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+body.banking-theme{--scroll-thumb:#a65bca;--scroll-hover:#db83fa;--scroll-track:#21132f}
+html:has(body.banking-theme){--scroll-thumb:#a65bca;--scroll-hover:#db83fa;--scroll-track:#21132f}
+.bamour,.bamour *{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+@supports selector(::-webkit-scrollbar){html,.bamour,.bamour *{scrollbar-width:auto;scrollbar-color:auto}::-webkit-scrollbar{width:12px;height:10px}::-webkit-scrollbar-track{background:var(--scroll-track)}::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:3px solid var(--scroll-track);border-radius:10px}::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--scroll-hover)}::-webkit-scrollbar-corner{background:var(--scroll-track)}::-webkit-scrollbar-button{display:none;width:0;height:0}}
