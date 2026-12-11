@@ -299,4 +299,4 @@ html[data-site-theme="banking"]::-webkit-scrollbar-thumb:hover{background:#cb9fe
 .case-indicator{height:5px;width:5px;border-radius:50%;justify-self:center}
 .project-context .case-nav a.current .case-indicator{background:#db83fa;box-shadow:0 0 7px #db83fa77}
 .nav-collapsed .project-context{display:none}
-@media(max-width:760px){.banking-theme:not(.nav-collapsed){--side-width:246px}.banking-theme.nav-collapsed{--side-width:0px}.banking-theme.nav-collapsed .project-context{display:revert}.banking-theme .sidebar{background:linear-gradient(175deg,#1b1226,#130e1c)}}
+@media(max-width:760px){body.bamour.banking-theme:not(.nav-collapsed),body.bamour.banking-theme.nav-collapsed{--side-width:0px}.banking-theme.nav-collapsed .project-context{display:revert}.banking-theme .sidebar{background:linear-gradient(175deg,#1b1226,#130e1c)}}
