@@ -1,146 +1,132 @@
 # Banking Performance Analytics
 
-> **Status:** 🚧 Work in Progress
+**Financial Intelligence · Performance Insights**
 
-An end-to-end banking analytics portfolio project designed to demonstrate practical **Business Intelligence, Power BI, DAX, SQL, data modeling, and business analysis** skills.
+An executive-level, multi-page Microsoft Power BI report for a fictional Canadian retail bank. The project combines banking analytics, dimensional data modeling, advanced DAX and custom HTML/CSS/SVG visualizations in a unified financial intelligence experience.
 
-The project analyzes a fictional Canadian retail bank operating across **Ontario, British Columbia, and Alberta**. All customers, branches, identifiers, transactions, balances, and financial values used in this project are **synthetic**.
+**Status:** Five analytical pages demonstrated in Power BI; portfolio documentation and remaining analytical areas are under development.
 
-## Project Objective
+**Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta.
 
-The goal is to build an executive-level banking analytics solution that provides a consolidated view of customer activity, deposits, lending, transactions, and branch performance.
+## Dashboard showcase
 
-The dashboard is designed to help answer questions such as:
+The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
 
-- How is the bank's customer base performing over time?
-- How are deposits distributed across products, branches, cities, and provinces?
-- What is the current size and quality of the loan portfolio?
-- Which branches are performing strongest and weakest?
-- Which transaction channels are customers using?
-- How much of the loan portfolio is performing, under watch, substandard, or non-performing?
-- How do key banking KPIs change month-over-month and year-over-year?
+Dashboard previews and video demonstrations will be added to this repository as part of the portfolio release.
 
-## Planned Dashboard Pages
+## Business objectives
 
-### 1. Executive Overview
-High-level view of customers, deposits, loans, transactions, portfolio trends, geographic performance, and key banking KPIs.
+- Monitor profitability, deposits, lending, customer activity and portfolio risk.
+- Identify month-over-month and year-over-year changes in banking performance.
+- Analyze loan exposure and non-performing loans.
+- Evaluate deposit concentration, growth and geographical distribution.
+- Compare branch performance and identify areas requiring further investigation.
 
-### 2. Loan Portfolio
-Analysis of original principal, outstanding balances, loan products, repayment performance, days past due, and risk classification.
+## Report pages
 
-### 3. Deposits
-Analysis of current accounts, savings accounts, term deposits, balances, interest rates, maturities, and deposit distribution.
+| Page | Analytical focus | Status |
+| --- | --- | --- |
+| Executive Summary | Net profit, deposits, outstanding loans, NPL ratio, customers, ROE, profit trends and branch profit variance | Demonstrated |
+| Financial Performance | Profit architecture, income and expense drivers, variance analysis and financial efficiency | Demonstrated |
+| Loan Portfolio | Loan exposure, risk landscape, portfolio composition, loan intelligence and origination trends | Demonstrated |
+| Deposit Intelligence Hub | Deposit balances, growth, concentration, channel activity and province/city/branch drill-down | Demonstrated |
+| Branch Performance | Branch rankings, comparative performance and branch performance DNA | Demonstrated |
+| Customer Analytics | Customer segmentation, product ownership, balances and activity | Not covered in current demo |
+| Transaction Analysis | Transaction value and volume by type, channel, geography and time | Not covered in current demo |
 
-### 4. Branch Performance
-Comparison of branch and regional performance across Ontario, British Columbia, and Alberta.
+## Advanced report features
 
-### 5. Customer Analytics
-Customer segmentation, product ownership, balances, activity, and geographic distribution.
+- Custom HTML, CSS and SVG visuals driven by DAX measures.
+- Executive KPI cards with period-over-period comparisons and conditional formatting.
+- Animated branch net profit variance ticker with custom-designed tooltips.
+- Financial flow visualization, loan exposure treemap, deposit concentration map and waterfall analysis.
+- Branch rankings and performance DNA visualizations.
+- Report navigation and slicers for reporting month, province, city, branch and customer segment.
+- Multi-level geographical analysis and interactive drill-down.
 
-### 6. Transaction Analysis
-Transaction value and volume by transaction type, channel, branch, customer, and time period.
+## Data model
 
-## Data Model
+The documented project design uses a dimensional analytical model:
 
-The project uses a dimensional analytical model with the following tables:
+| Dimension tables | Fact tables |
+| --- | --- |
+| DimDate | FactAccount |
+| DimCustomer | FactLoan |
+| DimBranch | FactTransaction |
+| DimProduct | |
 
-### Dimension Tables
-- `DimDate`
-- `DimCustomer`
-- `DimBranch`
-- `DimProduct`
+Geographic hierarchy: `Country → Province → City → Branch`.
 
-### Fact Tables
-- `FactAccount`
-- `FactLoan`
-- `FactTransaction`
+The semantic model and calculation definitions will be documented in more detail as portfolio assets are added.
 
-The geographic hierarchy is:
+## Key performance indicators
 
-`Country → Province → City → Branch`
+| Financial performance | Deposits and lending | Customers and branches |
+| --- | --- | --- |
+| Net profit | Total deposits | Total customers |
+| Annualized ROE | Net deposit balance change | Active and dormant customers |
+| Month-over-month variance | Deposit growth | Branch performance |
+| Year-over-year variance | Outstanding loans | Geographic contribution |
+| Profit contribution | Non-performing loan ratio | Channel activity |
 
-## Planned KPIs
+## Technology stack
 
-- Total Customers
-- Total Deposits
-- Total Loan Principal
-- Outstanding Loan Balance
-- Total Transactions
-- Transaction Value
-- Average Customer Balance
-- Deposit Growth %
-- Loan Growth %
-- Non-Performing Loan %
-- Customers by Segment
-- Deposits by Product
-- Loans by Product
-- Branch Performance
-- Transaction Channel Mix
+| Area | Technologies |
+| --- | --- |
+| Business intelligence | Microsoft Power BI Desktop |
+| Data modeling | Power BI semantic model |
+| Calculations | DAX |
+| Custom visualization | HTML, CSS, SVG |
+| Data preparation | SQL / Power Query |
+| Data source | Synthetic banking dataset |
+| Documentation and versioning | GitHub |
 
-Additional **MTD, YTD, previous-period, month-over-month, and year-over-year** measures will be developed in DAX.
+## Geographic coverage
 
-## Technology Stack
+- **Ontario:** Toronto, Ottawa, Hamilton, London, Kingston
+- **British Columbia:** Vancouver, Burnaby, Victoria, Surrey
+- **Alberta:** Calgary, Edmonton
 
-| Area | Technology |
-|---|---|
-| Business Intelligence | Power BI |
-| Data Modeling | Power BI Semantic Model |
-| Analytics | DAX |
-| Data Preparation | SQL / Power Query |
-| Data Source | Synthetic Banking Dataset |
-| Documentation & Versioning | GitHub |
-
-## Geography
-
-The fictional bank currently contains branches across:
-
-- **Ontario** — Toronto, Ottawa, Hamilton, London, Kingston
-- **British Columbia** — Vancouver, Burnaby, Victoria, Surrey
-- **Alberta** — Calgary, Edmonton
-
-## Repository Structure
-
-The repository will evolve as the project is developed.
+## Planned repository organization
 
 ```text
 Banking-Performance-Analytics/
 ├── README.md
-├── data/
-├── dashboard/
-├── dax/
-├── sql/
-└── documentation/
+├── assets/          # Dashboard previews
+├── demo/            # Recorded demonstrations
+├── data/            # Synthetic sample data
+├── dashboard/       # Shareable report artifacts, if available
+├── dax/             # Selected calculations and HTML visuals
+├── sql/             # Selected data preparation scripts
+└── documentation/   # Model and analytical documentation
 ```
 
-## Development Roadmap
+This structure describes the intended portfolio release; files will be added progressively.
 
-- [x] Define project concept
-- [x] Create synthetic banking dataset
-- [x] Define Canadian branch geography
-- [ ] Build Power BI data model
-- [ ] Create core DAX measures
-- [ ] Develop Executive Overview
-- [ ] Develop Loan Portfolio analysis
-- [ ] Develop Deposit analysis
-- [ ] Develop Branch Performance analysis
-- [ ] Develop Customer Analytics
-- [ ] Develop Transaction Analysis
-- [ ] Add dashboard screenshots
-- [ ] Document SQL and DAX logic
-- [ ] Add analytical findings and business insights
-- [ ] Final portfolio review
+## Portfolio release checklist
 
-## Data Privacy
+- [x] Define banking analytics use case and synthetic data scope
+- [x] Demonstrate Executive Summary
+- [x] Demonstrate Financial Performance
+- [x] Demonstrate Loan Portfolio
+- [x] Demonstrate Deposit Intelligence Hub
+- [x] Demonstrate Branch Performance
+- [x] Prepare edited dashboard recordings
+- [ ] Add dashboard screenshots and video links
+- [ ] Document selected DAX measures and SQL logic
+- [ ] Document the data model and analytical findings
+- [ ] Review Customer Analytics and Transaction Analysis
+- [ ] Complete final privacy and portfolio review
 
-This repository is a **portfolio project** and does not contain real customer information, confidential banking records, employer data, credentials, or proprietary internal systems.
+## Data privacy
 
-All banking data used in the project is artificially generated for analytical and demonstration purposes.
+This is a fictional banking portfolio project. All customers, branches, identifiers, balances, transactions and financial values are synthetic, as described in the project documentation. It is not intended to represent the performance of any real bank. Portfolio assets must exclude employer data, confidential customer records, credentials and proprietary internal systems.
 
 ## Author
 
 **Bassam Murad**  
 Senior Data Analyst | Business Intelligence | Power BI | SQL | DAX
 
----
+*Clear insights. Smarter decisions.*
 
-*This project is currently under development. Documentation, measures, dashboard screenshots, and analytical findings will be added as the solution progresses.*
+[LinkedIn](https://linkedin.com/in/bassam-murad) · [GitHub profile](https://github.com/Bassam-Murad)
