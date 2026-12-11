@@ -153,11 +153,11 @@ Banking-Performance-Analytics/
 │       ├── cover.png
 │       └── screenshots/ # Five report pages, data model and DAX organization
 ├── demo/            # Recorded demonstrations
-├── data/            # Synthetic sample data
-├── dashboard/       # Shareable report artifacts, if available
+├── data/            # Original synthetic Excel datasets (.xlsx)
+├── dashboard/       # Original Power BI report (.pbix)
 ├── dax/             # Selected calculations and HTML visuals
 ├── sql/             # Selected data preparation scripts
-└── documentation/   # Model and analytical documentation
+└── documentation/   # Data dictionary, setup guide, model and analytical documentation
 ```
 
 This structure describes the intended portfolio release; files will be added progressively.
@@ -179,6 +179,10 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Upload cover and seven screenshots and verify repository image paths
 - [ ] Visually confirm gallery rendering in GitHub
 - [ ] Add video links
+- [ ] Upload synthetic Excel source datasets (.xlsx) under data/
+- [ ] Upload shareable Power BI Desktop report (.pbix) under dashboard/
+- [ ] Document data source paths, refresh instructions and data dictionary
+- [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
 - [ ] Document selected DAX measures and SQL logic
 - [ ] Document the data model and analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
