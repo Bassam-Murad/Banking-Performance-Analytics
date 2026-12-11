@@ -22,6 +22,19 @@ A personal portfolio homepage and dedicated banking case study are implemented i
 - [Banking case study source](projects/banking-performance-analytics.html)
 - [Website deployment guide](PORTFOLIO-WEBSITE.md)
 
+## Download the original project files
+
+[Release v1.0.0 — Complete Project](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/tag/v1.0.0) contains the Power BI report and three Excel source workbooks.
+
+| File | Size | Type |
+| --- | ---: | --- |
+| [Banking.Performance.Analysis.pbix](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Performance.Analysis.pbix) | 75.67 MiB | Power BI report |
+| [Bank.Financial.Monthly.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Bank.Financial.Monthly.xlsx) | 272 KiB | Excel dataset |
+| [Banking.Data.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Data.xlsx) | 139.92 MiB | Excel dataset |
+| [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx) | 1.71 MiB | Excel dataset |
+
+The files are hosted as GitHub Release assets rather than committed into the repository. Access remains restricted while the repository is private. Workbook contents, source path configuration and refresh behavior are pending validation. See [dataset inventory](data/README.md) and [report setup notes](dashboard/README.md).
+
 ## Dashboard showcase
 
 The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
@@ -212,11 +225,11 @@ This structure describes the intended portfolio release; files will be added pro
 - [ ] Resolve image preview issue and verify all eight images render in a browser
 - [x] Upload and link the dashboard demonstration video (download available)
 - [x] Build the initial portfolio homepage and Banking Performance Analytics case study with MP4 player and full-size image gallery
-- [ ] Complete and link published release assets (PBIX and Excel workbooks)
+- [x] Complete and link published release assets (PBIX and Excel workbooks)
 - [ ] Establish dedicated personal-site repository for the permanent portfolio address, if desired
 - [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
-- [ ] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document them under data/
-- [ ] Upload shareable Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
+- [x] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document their filenames under data/
+- [x] Upload Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
 - [ ] Document data source paths, refresh instructions and data dictionary
 - [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
 - [ ] Document selected DAX measures and SQL logic
