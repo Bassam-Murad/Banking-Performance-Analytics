@@ -255,11 +255,11 @@ body.banking-theme{--accent:#db83fa;--sidebar-bg:#130e1c;--sidebar-ink:#f6edff;-
 .bamour .nav-chevron svg,.bamour .drawer-arrow svg,.bamour .collapse-nav svg{stroke:currentColor}
 .bamour .viewer-bottom #previous,.bamour .viewer-bottom #next{color:var(--accent)}
 
-/* Theme-matched scrollbars: original portfolio yellow and banking purple. */
+/* Uniform original yellow scrollbars across the portfolio and banking case study. */
 :root{--scroll-thumb:#FFF078;--scroll-hover:#FFF7AD;--scroll-track:#16150f;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
-html[data-site-theme="banking"],body.banking-theme{--scroll-thumb:#DB83FA;--scroll-hover:#E6B1FF;--scroll-track:#21132F}
+html[data-site-theme="banking"],body.banking-theme{--scroll-thumb:#FFF078;--scroll-hover:#FFF7AD;--scroll-track:#16150f}
 html[data-site-theme="banking"],.bamour,.bamour *{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
-.banking-theme .sidebar,.banking-theme .sidebar *{scrollbar-color:#DB83FA #21132F}
+.banking-theme .sidebar,.banking-theme .sidebar *{scrollbar-color:#FFF078 #16150f}
 @supports selector(::-webkit-scrollbar){
 html,html[data-site-theme="banking"],.bamour,.bamour *,.banking-theme .sidebar,.banking-theme .sidebar *{scrollbar-width:auto;scrollbar-color:auto}
 ::-webkit-scrollbar{width:12px;height:10px}
@@ -268,13 +268,13 @@ html,html[data-site-theme="banking"],.bamour,.bamour *,.banking-theme .sidebar,.
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--scroll-hover)}
 ::-webkit-scrollbar-corner{background:var(--scroll-track)}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
-html[data-site-theme="banking"]::-webkit-scrollbar-track,.banking-theme .sidebar::-webkit-scrollbar-track{background:#21132F}
-html[data-site-theme="banking"]::-webkit-scrollbar-thumb,.banking-theme .sidebar::-webkit-scrollbar-thumb{background:#DB83FA;border-color:#21132F}
-html[data-site-theme="banking"]::-webkit-scrollbar-thumb:hover,.banking-theme .sidebar::-webkit-scrollbar-thumb:hover{background:#E6B1FF}
+html[data-site-theme="banking"]::-webkit-scrollbar-track,.banking-theme .sidebar::-webkit-scrollbar-track{background:#16150f}
+html[data-site-theme="banking"]::-webkit-scrollbar-thumb,.banking-theme .sidebar::-webkit-scrollbar-thumb{background:#FFF078;border-color:#16150f}
+html[data-site-theme="banking"]::-webkit-scrollbar-thumb:hover,.banking-theme .sidebar::-webkit-scrollbar-thumb:hover{background:#FFF7AD}
 }
 
 /* Keep the Bamour navigation identity on project pages.
-   Only the project content and its scrollbars use the banking theme. */
+   Only the project content uses the banking theme. */
 body.banking-theme .sidebar{
   --sidebar-bg:#101010;
   --sidebar-ink:#eeeeee;
