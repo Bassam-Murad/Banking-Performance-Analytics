@@ -1,15 +1,27 @@
-# Portfolio website
+# Bamour Portfolio — website
 
-This private, static website is the first version of Bassam Murad's expandable analytics portfolio. It uses the existing project media, not AI-generated replacements for screenshots.
+This private static website uses a black, white and soft-gold personal brand inspired by the owner's banner. Individual case studies retain independent project themes; the banking project uses purple glass styling. It uses the existing project media, not AI-generated replacements for screenshots.
 
-- `index.html`: personal portfolio homepage.
+- `index.html`: personal homepage with procedural animated data-intelligence artwork.
+- `projects.html`: project collection.
+- `expertise.html`: initial capability overview.
+- `about.html`: professional introduction and reserved career timeline.
+- `certifications.html`: reserved credential collection, without unverified qualifications.
+- `technical-lab.html`: seven original DAX source links and downloads.
+- `contact.html`: verified existing LinkedIn and GitHub link destinations.
 - `projects/banking-performance-analytics.html`: first case study.
 - `portfolio.css`: shared responsive stylesheet.
 - `portfolio.js`: accessible gallery viewer.
+- `bamour.css`: shared responsive sidebar, personal branding and project theme overrides.
+- `bamour.js`: project submenu, sidebar collapse, mobile navigation, section highlighting and procedural canvas animation. The animation respects reduced-motion preference and pauses offscreen or in hidden tabs; SVG fallback is included.
 
 ## Deployment (pending approval)
 
 After completing the privacy review and making the repository public with the owner's explicit approval, configure Settings → Pages → Deploy from a branch → main → /(root). The initial project-hosted website is expected at https://bassam-murad.github.io/Banking-Performance-Analytics/ . A dedicated user-site repository named `bassam-murad.github.io` can later host the permanent personal homepage and link to this project. That repository is not currently accessible to the connector.
+
+## Design and validation status
+
+All eight HTML pages are implemented, and all referenced repository file paths and same-page anchors were checked. Actual desktop/mobile browser rendering, keyboard interaction, animation performance, video playback and LinkedIn preview still require manual testing. The artwork is decorative, not a live analytics visualization. No certifications or career dates were invented.
 
 ## Pending verification
 
