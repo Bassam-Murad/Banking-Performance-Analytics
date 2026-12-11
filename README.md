@@ -20,9 +20,10 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 ## Portfolio website
 
-A personal portfolio homepage and dedicated banking case study are implemented in this private repository. Public deployment and media playback verification are pending approval and final review.
+**Bamour Portfolio** is implemented in this private repository with a black/white/soft-gold personal theme, an animated intelligence artwork, collapsible left navigation and expandable project submenu. The banking case study retains its own purple theme. Public deployment and media playback verification are pending approval and final review.
 
-- [Portfolio homepage source](index.html)
+- [Bamour Portfolio homepage source](index.html)
+- [Project collection](projects.html) · [Expertise](expertise.html) · [About Me](about.html) · [Certifications](certifications.html) · [Technical Lab](technical-lab.html) · [Contact](contact.html)
 - [Banking case study source](projects/banking-performance-analytics.html)
 - [Website deployment guide](PORTFOLIO-WEBSITE.md)
 
@@ -291,7 +292,8 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Upload cover and seven screenshots and verify repository image paths
 - [ ] Resolve image preview issue and verify all eight images render in a browser
 - [x] Upload and link the dashboard demonstration video (download available)
-- [x] Build the initial portfolio homepage and Banking Performance Analytics case study with MP4 player and full-size image gallery
+- [x] Build and redesign Bamour Portfolio with seven personal sections, animated intelligence artwork and left navigation; preserve banking case study with MP4 player and image gallery
+- [ ] Review profile details, supply verified certifications and career history; test redesigned navigation and animations in browser
 - [x] Complete and link published release assets (PBIX and Excel workbooks)
 - [ ] Establish dedicated personal-site repository for the permanent portfolio address, if desired
 - [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
