@@ -272,3 +272,35 @@ html[data-site-theme="banking"]::-webkit-scrollbar-track,.banking-theme .sidebar
 html[data-site-theme="banking"]::-webkit-scrollbar-thumb,.banking-theme .sidebar::-webkit-scrollbar-thumb{background:#DB83FA;border-color:#21132F}
 html[data-site-theme="banking"]::-webkit-scrollbar-thumb:hover,.banking-theme .sidebar::-webkit-scrollbar-thumb:hover{background:#E6B1FF}
 }
+
+/* Keep the Bamour navigation identity on project pages.
+   Only the project content and its scrollbars use the banking theme. */
+body.banking-theme .sidebar{
+  --sidebar-bg:#101010;
+  --sidebar-ink:#eeeeee;
+  --sidebar-muted:#969696;
+  --accent:#FFF078;
+  --line:#303030;
+  --ink:#f8f8f8;
+  --muted:#b7b7b7;
+  --panel:#151515;
+}
+.banking-theme .sidebar .nav-link.active{
+  color:var(--accent);
+  border-color:#fff07823;
+  background:linear-gradient(100deg,#fff07815,transparent);
+}
+.banking-theme .sidebar .project-drawer .case-nav-refined a:hover,
+.banking-theme .sidebar .project-drawer .case-nav-refined a.current{
+  background:#fff07812;
+  border-color:#fff07835;
+  color:#fff7c2;
+}
+.banking-theme .sidebar .case-icon,
+.banking-theme .sidebar .case-index{color:var(--sidebar-muted)}
+.banking-theme .sidebar .case-nav-refined a.current .case-icon,
+.banking-theme .sidebar .case-nav-refined a.current .case-index{color:var(--accent)}
+.banking-theme .sidebar .project-dot{background:var(--accent);box-shadow:0 0 8px #fff07866}
+.bamour.banking-theme .mobile-menu{color:#FFF078;background:#151515;border-color:#303030}
+.bamour.banking-theme .mobile-menu:hover,
+.bamour.banking-theme .mobile-menu:focus-visible{color:#FFF078;border-color:#FFF078;background:#23231a}
