@@ -12,7 +12,16 @@ if(scrim)scrim.addEventListener('click',()=>setMobile(false));
 if(sidebar)sidebar.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(small.matches)setMobile(false);}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobile&&mobile.getAttribute('aria-expanded')==='true'){setMobile(false);mobile.focus();}});
 small.addEventListener('change',()=>{setMobile(false);setCollapsed(false);});
-const caseLinks=[...document.querySelectorAll('.case-nav a')];if(caseLinks.length&&'IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).forEach(e=>caseLinks.forEach(a=>{const active=a.hash==='#'+e.target.id;a.classList.toggle('current',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}));},{rootMargin:'-15% 0px -65% 0px'});caseLinks.forEach(a=>{const s=document.getElementById(a.hash.slice(1));if(s)obs.observe(s);});}
+const caseLinks=[...document.querySelectorAll('.case-nav a')];
+if(caseLinks.length){
+ const sections=caseLinks.map(a=>({a,el:document.getElementById(a.hash.slice(1))})).filter(x=>x.el);
+ let pending=false;
+ function markCase(el){sections.forEach(({a,el:target})=>{const active=target===el;a.classList.toggle('current',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
+ function trackCase(){pending=false;if(!sections.length)return;let current=sections[0].el,threshold=Math.max(90,Math.min(180,innerHeight*.23));for(const {el} of sections)if(el.getBoundingClientRect().top<=threshold)current=el;if(window.scrollY>0&&window.scrollY+innerHeight>=document.documentElement.scrollHeight-8)current=sections[sections.length-1].el;markCase(current);}
+ function scheduleCase(){if(!pending){pending=true;requestAnimationFrame(trackCase);}}
+ sections.forEach(({a,el})=>a.addEventListener('click',()=>markCase(el)));
+ window.addEventListener('scroll',scheduleCase,{passive:true});window.addEventListener('resize',scheduleCase);window.addEventListener('hashchange',scheduleCase);trackCase();
+}
 const canvas=document.getElementById('intelligence-canvas');if(!canvas)return;
 const ctx=canvas.getContext('2d');if(!ctx)return;
 const art=canvas.parentElement;art.classList.add('canvas-ready');
