@@ -1,0 +1,1105 @@
+F Branch Profit News Ticker HTML = 
+
+/* ==========================================
+   01. DESIGN SETTINGS
+   ========================================== */
+
+VAR _W = 1060
+VAR _H = 94
+
+VAR _Purple = "#DB63FF"
+VAR _Green = "#66E2BA"
+VAR _Red = "#FF708E"
+VAR _Neutral = "#A991FF"
+
+/* ==========================================
+   02. REPORTING PERIOD
+   ========================================== */
+
+VAR _DateFiltered =
+    ISFILTERED ( DimDate )
+
+VAR _ReportMonth =
+    IF (
+        _DateFiltered,
+        EOMONTH (
+            MAX ( DimDate[Date] ),
+            0
+        ),
+        DATE ( 2026, 9, 30 )
+    )
+
+VAR _CurrentStart =
+    EOMONTH ( _ReportMonth, -1 ) + 1
+
+VAR _CurrentEnd =
+    _ReportMonth + 1
+
+VAR _PreviousStart =
+    EOMONTH ( _ReportMonth, -2 ) + 1
+
+VAR _PreviousEnd =
+    _CurrentStart
+
+VAR _CurrentLabel =
+    UPPER (
+        FORMAT (
+            _ReportMonth,
+            "MMM-yy",
+            "en-US"
+        )
+    )
+
+VAR _PreviousLabel =
+    UPPER (
+        FORMAT (
+            EOMONTH ( _ReportMonth, -1 ),
+            "MMM-yy",
+            "en-US"
+        )
+    )
+
+VAR _TitleCurrent =
+    FORMAT (
+        _ReportMonth,
+        "MMM-yy",
+        "en-US"
+    )
+
+VAR _TitlePrevious =
+    FORMAT (
+        EOMONTH ( _ReportMonth, -1 ),
+        "MMM-yy",
+        "en-US"
+    )
+
+
+VAR _ChartTitle =
+    "Net Profit Variance by Branch | "
+        & _TitlePrevious
+        & " Vs. "
+        & _TitleCurrent
+        
+
+
+/* ==========================================
+   03. SLICER SELECTIONS
+   ========================================== */
+
+VAR _CustomerFiltered =
+    ISCROSSFILTERED ( DimCustomer )
+
+VAR _AllowedBranchIDs =
+    VALUES ( DimCustomer[HomeBranchID] )
+
+VAR _SelectedSegments =
+    VALUES ( DimSegment[Segment] )
+
+/* ==========================================
+   04. BRANCH LIST
+   ========================================== */
+
+VAR _BranchList =
+    FILTER (
+        SUMMARIZE (
+            DimBranch,
+            DimBranch[BranchID],
+            DimBranch[BranchName]
+        ),
+
+        NOT ISBLANK ( DimBranch[BranchID] )
+
+            && NOT ISBLANK ( DimBranch[BranchName] )
+
+            && (
+                NOT _CustomerFiltered
+
+                ||
+
+                CONTAINS (
+                    _AllowedBranchIDs,
+                    DimCustomer[HomeBranchID],
+                    DimBranch[BranchID]
+                )
+            )
+    )
+
+/* ==========================================
+   05. MONTHLY NET PROFIT
+   ========================================== */
+
+VAR _BranchProfits =
+    ADDCOLUMNS (
+        _BranchList,
+
+        "ProfitCurrent",
+
+            VAR _BranchID =
+                DimBranch[BranchID]
+
+            RETURN
+                CALCULATE (
+                    SUM (
+                        FactFinancialMonthly[NetProfit]
+                    ),
+
+                    REMOVEFILTERS ( DimDate ),
+
+                    FILTER (
+                        ALL (
+                            FactFinancialMonthly[SnapshotDate]
+                        ),
+
+                        FactFinancialMonthly[SnapshotDate]
+                            >= _CurrentStart
+
+                            &&
+
+                        FactFinancialMonthly[SnapshotDate]
+                            < _CurrentEnd
+                    ),
+
+                    KEEPFILTERS (
+                        TREATAS (
+                            { _BranchID },
+                            FactFinancialMonthly[BranchID]
+                        )
+                    ),
+
+                    KEEPFILTERS (
+                        TREATAS (
+                            _SelectedSegments,
+                            FactFinancialMonthly[Segment]
+                        )
+                    )
+                ),
+
+        "ProfitPrevious",
+
+            VAR _BranchID =
+                DimBranch[BranchID]
+
+            RETURN
+                CALCULATE (
+                    SUM (
+                        FactFinancialMonthly[NetProfit]
+                    ),
+
+                    REMOVEFILTERS ( DimDate ),
+
+                    FILTER (
+                        ALL (
+                            FactFinancialMonthly[SnapshotDate]
+                        ),
+
+                        FactFinancialMonthly[SnapshotDate]
+                            >= _PreviousStart
+
+                            &&
+
+                        FactFinancialMonthly[SnapshotDate]
+                            < _PreviousEnd
+                    ),
+
+                    KEEPFILTERS (
+                        TREATAS (
+                            { _BranchID },
+                            FactFinancialMonthly[BranchID]
+                        )
+                    ),
+
+                    KEEPFILTERS (
+                        TREATAS (
+                            _SelectedSegments,
+                            FactFinancialMonthly[Segment]
+                        )
+                    )
+                )
+    )
+
+/* ==========================================
+   06. PROFIT VARIANCE
+   ========================================== */
+
+VAR _VarianceData =
+    ADDCOLUMNS (
+        _BranchProfits,
+
+        "ProfitVariance",
+
+            COALESCE ( [ProfitCurrent], 0 )
+                - COALESCE ( [ProfitPrevious], 0 ),
+
+        "VariancePct",
+
+            VAR _Previous =
+                [ProfitPrevious]
+
+            VAR _Current =
+                COALESCE ( [ProfitCurrent], 0 )
+
+            RETURN
+                IF (
+                    NOT ISBLANK ( _Previous )
+                        && _Previous <> 0,
+
+                    DIVIDE (
+                        _Current - _Previous,
+                        ABS ( _Previous )
+                    )
+                )
+    )
+
+VAR _ValidData =
+    FILTER (
+        _VarianceData,
+
+        NOT (
+            ISBLANK ( [ProfitCurrent] )
+                && ISBLANK ( [ProfitPrevious] )
+        )
+    )
+
+VAR _BranchCount =
+    COUNTROWS ( _ValidData )
+
+/* ==========================================
+   07. TOTAL VARIANCE
+   ========================================== */
+
+VAR _TotalCurrent =
+    SUMX (
+        _ValidData,
+        COALESCE ( [ProfitCurrent], 0 )
+    )
+
+VAR _TotalPrevious =
+    SUMX (
+        _ValidData,
+        COALESCE ( [ProfitPrevious], 0 )
+    )
+
+VAR _TotalVariance =
+    _TotalCurrent - _TotalPrevious
+
+VAR _TotalVariancePct =
+    IF (
+        _TotalPrevious <> 0,
+
+        DIVIDE (
+            _TotalVariance,
+            ABS ( _TotalPrevious )
+        )
+    )
+
+VAR _TotalColor =
+    SWITCH (
+        TRUE (),
+        _TotalVariance > 0, _Green,
+        _TotalVariance < 0, _Red,
+        _Neutral
+    )
+
+VAR _TotalArrow =
+    SWITCH (
+        TRUE (),
+        _TotalVariance > 0, "&#9650;",
+        _TotalVariance < 0, "&#9660;",
+        "&#8212;"
+    )
+
+VAR _TotalPctText =
+    IF (
+        ISBLANK ( _TotalVariancePct ),
+        "N/A",
+        FORMAT (
+            _TotalVariancePct,
+            "+0.0%;-0.0%;0.0%",
+            "en-US"
+        )
+    )
+
+/* ==========================================
+   08. SLOW SCROLLING SPEED
+   ========================================== */
+
+VAR _DurationSeconds =
+    MAX (
+        90,
+        MIN (
+            600,
+            _BranchCount * 12
+        )
+    )
+
+VAR _DurationText =
+    FORMAT (
+        _DurationSeconds,
+        "0",
+        "en-US"
+    ) & "s"
+
+/* ==========================================
+   09. FORMAT VALUES FOR BOTH
+       TICKER AND TOOLTIP
+   ========================================== */
+
+VAR _Formatted =
+    ADDCOLUMNS (
+        _ValidData,
+
+        "SafeName",
+
+            SUBSTITUTE (
+                SUBSTITUTE (
+                    SUBSTITUTE (
+                        SUBSTITUTE (
+                            DimBranch[BranchName],
+                            "&", "&amp;"
+                        ),
+                        "<", "&lt;"
+                    ),
+                    ">", "&gt;"
+                ),
+                "'", "&#39;"
+            ),
+
+        "NowText",
+
+            VAR _Amount = [ProfitCurrent]
+
+            RETURN
+                IF (
+                    ISBLANK ( _Amount ),
+                    "N/A",
+
+                    IF ( _Amount < 0, "-", "" )
+
+                        & SWITCH (
+                            TRUE (),
+
+                            ABS ( _Amount ) >= 1000000000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000000000,
+                                    "0.00",
+                                    "en-US"
+                                ) & "B",
+
+                            ABS ( _Amount ) >= 1000000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000000,
+                                    "0.00",
+                                    "en-US"
+                                ) & "M",
+
+                            ABS ( _Amount ) >= 1000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000,
+                                    "0.0",
+                                    "en-US"
+                                ) & "K",
+
+                            FORMAT (
+                                ABS ( _Amount ),
+                                "#,##0",
+                                "en-US"
+                            )
+                        )
+                ),
+
+        "PrevText",
+
+            VAR _Amount = [ProfitPrevious]
+
+            RETURN
+                IF (
+                    ISBLANK ( _Amount ),
+                    "N/A",
+
+                    IF ( _Amount < 0, "-", "" )
+
+                        & SWITCH (
+                            TRUE (),
+
+                            ABS ( _Amount ) >= 1000000000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000000000,
+                                    "0.00",
+                                    "en-US"
+                                ) & "B",
+
+                            ABS ( _Amount ) >= 1000000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000000,
+                                    "0.00",
+                                    "en-US"
+                                ) & "M",
+
+                            ABS ( _Amount ) >= 1000,
+                                FORMAT (
+                                    ABS ( _Amount ) / 1000,
+                                    "0.0",
+                                    "en-US"
+                                ) & "K",
+
+                            FORMAT (
+                                ABS ( _Amount ),
+                                "#,##0",
+                                "en-US"
+                            )
+                        )
+                ),
+
+        "DeltaText",
+
+            VAR _Amount = [ProfitVariance]
+
+            RETURN
+                IF (
+                    _Amount > 0, "+",
+                    IF ( _Amount < 0, "-", "" )
+                )
+
+                    & SWITCH (
+                        TRUE (),
+
+                        ABS ( _Amount ) >= 1000000000,
+                            FORMAT (
+                                ABS ( _Amount ) / 1000000000,
+                                "0.00",
+                                "en-US"
+                            ) & "B",
+
+                        ABS ( _Amount ) >= 1000000,
+                            FORMAT (
+                                ABS ( _Amount ) / 1000000,
+                                "0.00",
+                                "en-US"
+                            ) & "M",
+
+                        ABS ( _Amount ) >= 1000,
+                            FORMAT (
+                                ABS ( _Amount ) / 1000,
+                                "0.0",
+                                "en-US"
+                            ) & "K",
+
+                        FORMAT (
+                            ABS ( _Amount ),
+                            "#,##0",
+                            "en-US"
+                        )
+                    ),
+
+        "PctText",
+
+            IF (
+                ISBLANK ( [VariancePct] ),
+                "N/A",
+
+                FORMAT (
+                    [VariancePct],
+                    "+0.0%;-0.0%;0.0%",
+                    "en-US"
+                )
+            ),
+
+        "MoveColor",
+
+            SWITCH (
+                TRUE (),
+                [ProfitVariance] > 0, _Green,
+                [ProfitVariance] < 0, _Red,
+                _Neutral
+            ),
+
+        "MoveArrow",
+
+            SWITCH (
+                TRUE (),
+                [ProfitVariance] > 0, "&#9650;",
+                [ProfitVariance] < 0, "&#9660;",
+                "&#8212;"
+            ),
+
+        "MoveStatus",
+
+            SWITCH (
+                TRUE (),
+                [ProfitVariance] > 0, "IMPROVED",
+                [ProfitVariance] < 0, "DECLINED",
+                "UNCHANGED"
+            )
+    )
+
+/* ==========================================
+   10. UNIQUE BRANCH HOVER ID
+   ========================================== */
+
+VAR _Indexed =
+    ADDCOLUMNS (
+        _Formatted,
+
+        "TickerID",
+
+            VAR _ThisID =
+                DimBranch[BranchID]
+
+            RETURN
+                COUNTROWS (
+                    FILTER (
+                        _Formatted,
+                        DimBranch[BranchID] <= _ThisID
+                    )
+                )
+    )
+
+/* ==========================================
+   11. SCROLLING BRANCH ITEMS
+
+   Custom designed tooltip only.
+   ========================================== */
+
+VAR _TickerItems =
+    CONCATENATEX (
+        _Indexed,
+
+        VAR _ID =
+            FORMAT ( [TickerID], "0" )
+
+        RETURN
+
+            "<div class='bnp-item bnp-h" & _ID &
+            "'>" &
+
+                "<span class='bnp-dot'></span>" &
+
+                "<span class='bnp-name'>" &
+                    [SafeName] &
+                "</span>" &
+
+                "<span class='bnp-periods'>" &
+
+                    "<span class='bnp-month'>" &
+                        _CurrentLabel &
+                        "<b>" & [NowText] & "</b>" &
+                    "</span>" &
+
+                    "<span class='bnp-divider'>/</span>" &
+
+                    "<span class='bnp-month'>" &
+                        _PreviousLabel &
+                        "<b>" & [PrevText] & "</b>" &
+                    "</span>" &
+
+                "</span>" &
+
+                "<span class='bnp-change' style='color:" &
+                    [MoveColor] &
+                ";'>" &
+
+                    "<span class='bnp-arrow'>" &
+                        [MoveArrow] &
+                    "</span>" &
+
+                    "<span>" &
+                        [DeltaText] &
+                    "</span>" &
+
+                    "<span class='bnp-percent'>" &
+                        "(" & [PctText] & ")" &
+                    "</span>" &
+
+                "</span>" &
+
+            "</div>",
+
+        "",
+        [ProfitVariance], DESC,
+        DimBranch[BranchName], ASC
+    )
+
+/* ==========================================
+   12. SEAMLESS SCROLLING GROUPS
+   ========================================== */
+
+VAR _ScrollingContent =
+    "<div class='bnp-track'>" &
+
+        "<div class='bnp-group'>" &
+            _TickerItems &
+        "</div>" &
+
+        "<div class='bnp-group' aria-hidden='true'>" &
+            _TickerItems &
+        "</div>" &
+
+    "</div>"
+
+/* ==========================================
+   13. GLASS TOOLTIPS FOR ALL BRANCHES
+
+   These are OUTSIDE the clipped ticker
+   viewport, preventing tooltip clipping.
+   ========================================== */
+
+VAR _TooltipCards =
+    CONCATENATEX (
+        _Indexed,
+
+        VAR _ID =
+            FORMAT ( [TickerID], "0" )
+
+        RETURN
+
+            "<div class='bnp-tooltip bnp-tip" &
+                _ID &
+            "'>" &
+
+                "<div class='bnp-tip-head'>" &
+
+                    "<span class='bnp-tip-name'>" &
+                        [SafeName] &
+                    "</span>" &
+
+                    "<span class='bnp-tip-status' style='color:" &
+                        [MoveColor] &
+                    ";'>" &
+
+                        [MoveArrow] &
+                        " " & [MoveStatus] &
+
+                    "</span>" &
+
+                "</div>" &
+
+                "<div class='bnp-tip-grid'>" &
+
+                    "<div class='bnp-tip-metric'>" &
+                        "<span>" & _CurrentLabel & " PROFIT</span>" &
+                        "<strong>" & [NowText] & "</strong>" &
+                    "</div>" &
+
+                    "<div class='bnp-tip-metric'>" &
+                        "<span>" & _PreviousLabel & " PROFIT</span>" &
+                        "<strong>" & [PrevText] & "</strong>" &
+                    "</div>" &
+
+                    "<div class='bnp-tip-metric'>" &
+                        "<span>NET PROFIT VARIANCE</span>" &
+                        "<strong style='color:" &
+                            [MoveColor] &
+                        ";'>" &
+                            [DeltaText] &
+                        "</strong>" &
+                    "</div>" &
+
+                    "<div class='bnp-tip-metric'>" &
+                        "<span>VARIANCE %</span>" &
+                        "<strong style='color:" &
+                            [MoveColor] &
+                        ";'>" &
+                            [PctText] &
+                        "</strong>" &
+                    "</div>" &
+
+                "</div>" &
+
+            "</div>",
+
+        "",
+        [ProfitVariance], DESC,
+        DimBranch[BranchName], ASC
+    )
+
+/* ==========================================
+   14. BRANCH-SPECIFIC HOVER RULES
+
+   :has() identifies exactly which
+   scrolling branch is hovered.
+   ========================================== */
+
+VAR _TooltipHoverCSS =
+    CONCATENATEX (
+        _Indexed,
+
+        ".bnp-root:has(.bnp-h" &
+            FORMAT ( [TickerID], "0" ) &
+        ":hover) .bnp-tip" &
+            FORMAT ( [TickerID], "0" ) &
+        "{" &
+            "opacity:1;" &
+            "visibility:visible;" &
+            "transform:translateY(0);" &
+        "}",
+
+        "",
+        [TickerID], ASC
+    )
+
+/* ==========================================
+   15. COMPLETE CSS
+   ========================================== */
+
+VAR _CSS =
+    "<style>" &
+
+    /* SLOW CONTINUOUS MOVEMENT */
+
+    "@keyframes bnpScroll{" &
+        "from{transform:translate3d(0,0,0);}" &
+        "to{transform:translate3d(-50%,0,0);}" &
+    "}" &
+
+    ".bnp-root{" &
+        "position:relative;" &
+        "isolation:isolate;" &
+    "}" &
+
+    /* SCROLLING VIEWPORT */
+
+    ".bnp-viewport{" &
+        "width:100%;" &
+        "height:41px;" &
+        "overflow:hidden;" &
+        "position:relative;" &
+        "margin-top:10px;" &
+        "border-top:1px solid rgba(219,99,255,.20);" &
+        "border-bottom:1px solid rgba(219,99,255,.20);" &
+        "background:rgba(15,7,29,.18);" &
+    "}" &
+
+    ".bnp-track{" &
+        "display:flex;" &
+        "width:max-content;" &
+        "height:100%;" &
+        "align-items:center;" &
+        "animation:bnpScroll " & _DurationText &
+            " linear infinite;" &
+        "will-change:transform;" &
+    "}" &
+
+    /* PAUSE ON HOVER */
+
+    ".bnp-viewport:hover .bnp-track{" &
+        "animation-play-state:paused;" &
+    "}" &
+
+    ".bnp-group{" &
+        "display:flex;" &
+        "flex:0 0 auto;" &
+        "height:100%;" &
+        "align-items:center;" &
+        "padding-right:24px;" &
+    "}" &
+
+    /* TICKER ITEM */
+
+    ".bnp-item{" &
+        "display:flex;" &
+        "flex:0 0 auto;" &
+        "align-items:center;" &
+        "gap:11px;" &
+        "height:31px;" &
+        "margin-right:11px;" &
+        "padding:0 12px;" &
+        "border-radius:9px;" &
+        "white-space:nowrap;" &
+        "cursor:default;" &
+        "background:linear-gradient(135deg,rgba(92,47,116,.26),rgba(36,19,56,.16));" &
+        "border:1px solid rgba(219,99,255,.21);" &
+        "box-shadow:inset 0 1px 0 rgba(255,255,255,.06);" &
+    "}" &
+
+    ".bnp-item:hover{" &
+        "background:rgba(114,58,148,.43);" &
+        "border-color:rgba(219,99,255,.65);" &
+    "}" &
+
+    ".bnp-dot{" &
+        "width:5px;" &
+        "height:5px;" &
+        "flex:0 0 5px;" &
+        "border-radius:50%;" &
+        "background:#DB63FF;" &
+        "box-shadow:0 0 7px rgba(219,99,255,.6);" &
+    "}" &
+
+    ".bnp-name{" &
+        "font-size:12.5px;" &
+        "font-weight:700;" &
+        "color:#F2DDF9;" &
+    "}" &
+
+    ".bnp-periods{" &
+        "display:flex;" &
+        "align-items:center;" &
+        "gap:8px;" &
+    "}" &
+
+    ".bnp-month{" &
+        "font-size:9px;" &
+        "color:#BDA6CE;" &
+    "}" &
+
+    ".bnp-month b{" &
+        "font-size:11px;" &
+        "font-weight:700;" &
+        "color:#F6E8FD;" &
+        "margin-left:5px;" &
+        "font-variant-numeric:tabular-nums;" &
+    "}" &
+
+    ".bnp-divider{" &
+        "color:rgba(219,99,255,.50);" &
+        "font-size:11px;" &
+    "}" &
+
+    ".bnp-change{" &
+        "display:flex;" &
+        "align-items:center;" &
+        "gap:5px;" &
+        "font-size:11.5px;" &
+        "font-weight:750;" &
+        "font-variant-numeric:tabular-nums;" &
+    "}" &
+
+    ".bnp-arrow{" &
+        "font-size:11px;" &
+        "font-weight:900;" &
+    "}" &
+
+    ".bnp-percent{" &
+        "font-size:10px;" &
+        "opacity:.92;" &
+    "}" &
+
+    /* FLOATING GLASS TOOLTIP CONTAINER */
+
+    ".bnp-floating{" &
+        "position:absolute;" &
+        "z-index:20;" &
+        "top:4px;" &
+        "left:50%;" &
+        "transform:translateX(-50%);" &
+        "width:670px;" &
+        "height:85px;" &
+        "pointer-events:none;" &
+    "}" &
+
+    /* EACH BRANCH'S TOOLTIP */
+
+    ".bnp-tooltip{" &
+        "position:absolute;" &
+        "top:0;" &
+        "left:0;" &
+        "width:100%;" &
+        "height:100%;" &
+        "box-sizing:border-box;" &
+        "padding:10px 14px;" &
+        "border-radius:12px;" &
+        "background:linear-gradient(125deg,rgba(62,34,82,.98),rgba(24,13,39,.98));" &
+        "border:1px solid rgba(219,99,255,.57);" &
+        "box-shadow:0 9px 28px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);" &
+        "backdrop-filter:blur(14px);" &
+        "opacity:0;" &
+        "visibility:hidden;" &
+        "transform:translateY(5px);" &
+        "transition:opacity .16s ease,transform .16s ease,visibility .16s ease;" &
+        "pointer-events:none;" &
+    "}" &
+
+    ".bnp-tip-head{" &
+        "display:flex;" &
+        "align-items:center;" &
+        "justify-content:space-between;" &
+        "gap:12px;" &
+        "padding-bottom:6px;" &
+        "border-bottom:1px solid rgba(255,255,255,.15);" &
+    "}" &
+
+    ".bnp-tip-name{" &
+        "font-size:13px;" &
+        "font-weight:750;" &
+        "color:#F6E8FD;" &
+        "overflow:hidden;" &
+        "text-overflow:ellipsis;" &
+        "white-space:nowrap;" &
+    "}" &
+
+    ".bnp-tip-status{" &
+        "font-size:10px;" &
+        "font-weight:800;" &
+        "letter-spacing:.5px;" &
+        "white-space:nowrap;" &
+    "}" &
+
+    ".bnp-tip-grid{" &
+        "display:grid;" &
+        "grid-template-columns:repeat(4,minmax(0,1fr));" &
+        "gap:8px;" &
+        "margin-top:8px;" &
+    "}" &
+
+    ".bnp-tip-metric{" &
+        "display:flex;" &
+        "flex-direction:column;" &
+        "gap:4px;" &
+        "min-width:0;" &
+    "}" &
+
+    ".bnp-tip-metric span{" &
+        "font-size:9px;" &
+        "font-weight:600;" &
+        "color:#BCA5CD;" &
+        "white-space:nowrap;" &
+    "}" &
+
+    ".bnp-tip-metric strong{" &
+        "font-size:12px;" &
+        "font-weight:750;" &
+        "color:#FFFFFF;" &
+        "font-variant-numeric:tabular-nums;" &
+    "}" &
+
+    /* SHOW THE MATCHING BRANCH TOOLTIP */
+
+    _TooltipHoverCSS &
+
+    /* REDUCED MOTION */
+
+    "@media(prefers-reduced-motion:reduce){" &
+        ".bnp-track{animation:none;}" &
+        ".bnp-viewport{overflow-x:auto;}" &
+    "}" &
+
+    "</style>"
+
+/* ==========================================
+   16. HEADER VARIANCE FORMATTING
+   ========================================== */
+
+VAR _TotalVarianceText =
+    SWITCH (
+        TRUE (),
+
+        ABS ( _TotalVariance ) >= 1000000000,
+            FORMAT (
+                ABS ( _TotalVariance ) / 1000000000,
+                "0.00",
+                "en-US"
+            ) & "B",
+
+        ABS ( _TotalVariance ) >= 1000000,
+            FORMAT (
+                ABS ( _TotalVariance ) / 1000000,
+                "0.00",
+                "en-US"
+            ) & "M",
+
+        ABS ( _TotalVariance ) >= 1000,
+            FORMAT (
+                ABS ( _TotalVariance ) / 1000,
+                "0.0",
+                "en-US"
+            ) & "K",
+
+        FORMAT (
+            ABS ( _TotalVariance ),
+            "#,##0",
+            "en-US"
+        )
+    )
+
+VAR _TotalSign =
+    IF (
+        _TotalVariance > 0, "+",
+        IF ( _TotalVariance < 0, "-", "" )
+    )
+
+/* ==========================================
+   17. FINAL HTML
+   ========================================== */
+
+RETURN
+
+    "<div class='bnp-root' style='" &
+        "width:" & _W & "px;" &
+        "height:" & _H & "px;" &
+        "box-sizing:border-box;" &
+        "overflow:hidden;" &
+        "padding:10px 12px;" &
+        "border-radius:15px;" &
+        "font-family:Segoe UI,Arial,sans-serif;" &
+        "color:#FFFFFF;" &
+        "background:linear-gradient(135deg,rgba(49,22,68,.62),rgba(20,10,34,.54));" &
+        "border:1px solid rgba(222,120,255,.30);" &
+        "box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 7px 20px rgba(0,0,0,.16);" &
+        "backdrop-filter:blur(12px);'>" &
+
+        _CSS &
+
+        /* HEADER */
+
+        "<div style='display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;gap:12px;'>" &
+
+            "<div style='display:flex;align-items:center;gap:9px;min-width:0;'>" &
+
+                "<span style='width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#DB63FF;box-shadow:0 0 9px rgba(219,99,255,.8);'></span>" &
+
+                "<span style='font-size:13px;font-weight:750;letter-spacing:.4px;color:#EACCF5;white-space:nowrap;'>" &
+                    _ChartTitle &
+                "</span>" &
+
+            "</div>" &
+
+            "<div style='display:flex;align-items:center;gap:17px;font-size:10px;white-space:nowrap;'>" &
+
+                "<span style='color:#CAB2D6;'>" &
+                    FORMAT ( _BranchCount, "#,##0" ) &
+                    " BRANCHES" &
+                "</span>" &
+
+                "<span style='color:#CDB6DA;'>" &
+                    "TOTAL VARIANCE" &
+                "</span>" &
+
+                "<span style='color:" &
+                    _TotalColor &
+                ";font-size:12px;font-weight:750;'>" &
+
+                    _TotalArrow &
+                    " " &
+                    _TotalSign &
+                    _TotalVarianceText &
+                    " (" &
+                    _TotalPctText &
+                    ")" &
+
+                "</span>" &
+
+            "</div>" &
+
+        "</div>" &
+
+        /* MOVING TICKER */
+
+        IF (
+            _BranchCount > 0,
+
+            "<div class='bnp-viewport'>" &
+                _ScrollingContent &
+            "</div>" &
+
+            /* TOOLTIPS OUTSIDE SCROLLING VIEWPORT */
+
+            "<div class='bnp-floating'>" &
+                _TooltipCards &
+            "</div>",
+
+            "<div style='height:41px;display:flex;align-items:center;justify-content:center;color:#BDA5CD;font-size:11px;'>" &
+                "No branch net profit data for the selected period" &
+            "</div>"
+        ) &
+
+    "</div>"
