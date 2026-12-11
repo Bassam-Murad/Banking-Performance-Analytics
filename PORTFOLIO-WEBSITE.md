@@ -13,7 +13,8 @@ After completing the privacy review and making the repository public with the ow
 
 ## Pending verification
 
-- Complete and publish the PBIX/Excel GitHub release and link actual release assets.
+- [x] Published and linked the four verified [v1.0.0 release assets](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/tag/v1.0.0).
+- [ ] Test actual asset downloads, report opening, dataset mappings and refresh.
 - Confirm image viewing, video playback, mobile layout and LinkedIn sharing after deployment.
 - Verify professional profile URL and all public content before release.
 - Keep all data synthetic and review metadata, connections and credentials before publication.
