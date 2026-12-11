@@ -1,0 +1,344 @@
+B - Branch Performance Intelligence HTML = 
+/* Branch ranking explorer | 1060 x 490 px | Purple glass
+   Uses the same active branch, completed transaction, segment and date logic
+   as Branch Insights KPIs V9. Interactive controls require JavaScript-enabled
+   HTML Content. Selection is local to this visual (not report cross-filtering).
+   Benchmark = arithmetic mean of eligible branch metrics in province scope.
+   Share changes in percentage points; other changes as percentage vs prior month.
+*/
+/* 01. BRANCH AND SEGMENT FILTER SCOPE */
+VAR _Branches =
+    VALUES ( DimBranch[BranchID] )
+
+VAR _Segments =
+    VALUES ( DimSegment[Segment] )
+
+VAR _SegmentCustomerIDs =
+    CALCULATETABLE (
+        VALUES ( DimCustomer[CustomerID] ),
+        REMOVEFILTERS ( DimDate ),
+        KEEPFILTERS (
+            TREATAS ( _Segments, DimCustomer[Segment] )
+        )
+    )
+
+/* 02. BRANCH NETWORK */
+VAR _BranchData =
+    ADDCOLUMNS (
+        _Branches,
+        "BranchName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[BranchName] ) ),
+        "ProvinceName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[Province] ) ),
+        "CityName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[City] ) ),
+        "BranchTypeName",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[BranchType] ) ),
+        "BranchStatus",
+            CALCULATE ( SELECTEDVALUE ( DimBranch[Status] ) )
+    )
+
+VAR _ActiveBranches =
+    FILTER ( _BranchData, [BranchStatus] = "Active" )
+
+VAR _ActiveBranchIDs =
+    SELECTCOLUMNS (
+        _ActiveBranches,
+        "BranchID", DimBranch[BranchID]
+    )
+
+/* 03. REPORTING MONTH */
+VAR _DateFiltered =
+    ISFILTERED ( DimDate )
+
+VAR _LatestTransactionDate =
+    CALCULATE (
+        MAX ( FactTransaction[TransactionDate] ),
+        REMOVEFILTERS ( DimDate ),
+        TREATAS ( _ActiveBranchIDs, FactTransaction[BranchID] ),
+        KEEPFILTERS (
+            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+        )
+    )
+
+VAR _ReportMonth =
+    IF (
+        _DateFiltered,
+        EOMONTH ( MAX ( DimDate[Date] ), 0 ),
+        IF (
+            NOT ISBLANK ( _LatestTransactionDate ),
+            EOMONTH ( _LatestTransactionDate, 0 )
+        )
+    )
+
+VAR _CurrentStart =
+    IF (
+        NOT ISBLANK ( _ReportMonth ),
+        EOMONTH ( _ReportMonth, -1 ) + 1
+    )
+
+VAR _CurrentEnd =
+    IF (
+        NOT ISBLANK ( _ReportMonth ),
+        _ReportMonth + 1
+    )
+
+VAR _PreviousStart =
+    IF (
+        NOT ISBLANK ( _ReportMonth ),
+        EOMONTH ( _ReportMonth, -2 ) + 1
+    )
+
+VAR _PreviousEnd =
+    _CurrentStart
+
+VAR _ReportMonthText =
+    IF (
+        ISBLANK ( _ReportMonth ),
+        "N/A",
+        FORMAT ( _ReportMonth, "MMM yyyy", "en-US" )
+    )
+
+/* 04. MONTHLY BRANCH TRANSACTION METRICS
+   Each row represents one active branch.
+   Branch transaction volume/value use Channel = "Branch".
+   All-channel transaction count is used for Branch Channel Share. */
+VAR _BranchMetrics =
+    ADDCOLUMNS (
+        _ActiveBranches,
+
+        "BranchTxnNow",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        REMOVEFILTERS ( DimDate ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _CurrentStart
+                                && FactTransaction[TransactionDate] < _CurrentEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                ),
+
+        "BranchTxnPrevious",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        REMOVEFILTERS ( DimDate ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _PreviousStart
+                                && FactTransaction[TransactionDate] < _PreviousEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                ),
+
+        "BranchValueNow",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        SUM ( FactTransaction[Amount] ),
+                        REMOVEFILTERS ( DimDate ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _CurrentStart
+                                && FactTransaction[TransactionDate] < _CurrentEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                ),
+
+        "BranchValuePrevious",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        SUM ( FactTransaction[Amount] ),
+                        REMOVEFILTERS ( DimDate ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _PreviousStart
+                                && FactTransaction[TransactionDate] < _PreviousEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        FactTransaction[Channel] = "Branch",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                ),
+
+        "AllTxnNow",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        REMOVEFILTERS ( DimDate ),
+                        REMOVEFILTERS ( FactTransaction[Channel] ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _CurrentStart
+                                && FactTransaction[TransactionDate] < _CurrentEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                ),
+
+        "AllTxnPrevious",
+            VAR _ID = DimBranch[BranchID]
+            RETURN
+                IF (
+                    NOT ISBLANK ( _ReportMonth ),
+                    CALCULATE (
+                        DISTINCTCOUNT ( FactTransaction[TransactionID] ),
+                        REMOVEFILTERS ( DimDate ),
+                        REMOVEFILTERS ( FactTransaction[Channel] ),
+                        FILTER (
+                            ALL ( FactTransaction[TransactionDate] ),
+                            FactTransaction[TransactionDate] >= _PreviousStart
+                                && FactTransaction[TransactionDate] < _PreviousEnd
+                        ),
+                        FactTransaction[Status] = "Completed",
+                        TREATAS ( { _ID }, FactTransaction[BranchID] ),
+                        KEEPFILTERS (
+                            TREATAS ( _SegmentCustomerIDs, FactTransaction[CustomerID] )
+                        )
+                    )
+                )
+    )
+
+VAR _Data =
+    CONCATENATEX (
+        _BranchMetrics,
+        "<i"
+            & " data-id='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( DimBranch[BranchID] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-name='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [BranchName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-city='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [CityName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-province='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [ProvinceName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-type='" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [BranchTypeName] & "", "&", "&amp;" ), "<", "&lt;" ), ">", "&gt;" ), "'", "&#39;" ), UNICHAR ( 34 ), "&quot;" ) & "'"
+            & " data-n='" & FORMAT ( COALESCE ( [BranchTxnNow], 0 ), "0.############", "en-US" ) & "'"
+            & " data-p='" & FORMAT ( COALESCE ( [BranchTxnPrevious], 0 ), "0.############", "en-US" ) & "'"
+            & " data-v='" & FORMAT ( COALESCE ( [BranchValueNow], 0 ), "0.############", "en-US" ) & "'"
+            & " data-w='" & FORMAT ( COALESCE ( [BranchValuePrevious], 0 ), "0.############", "en-US" ) & "'"
+            & " data-a='" & FORMAT ( COALESCE ( [AllTxnNow], 0 ), "0.############", "en-US" ) & "'"
+            & " data-b='" & FORMAT ( COALESCE ( [AllTxnPrevious], 0 ), "0.############", "en-US" ) & "'"
+            & "></i>",
+        "", DimBranch[BranchID], ASC
+    )
+
+VAR _CSS =
+    "<style>.bpi-root{width:1060px;height:490px;box-sizing:border-box;position:relative;overflow:hidden;padding:13px 15px 10px;border:1px solid rgba(219,99,255,.28);border-radius:15px;background:linear-gradient(135deg,rgba(54,26,73,.67),rgba(23,12,39,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.15);backdrop-filter:blur(12px);font-family:Segoe UI,Aptos,Arial,sans-serif;color:#F5E6FB;display:flex;flex-direction:column;gap:6px;isolation:isolate;line-height:1.2}"
+    & ".bpi-root *{box-sizing:border-box}.bpi-head{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between}.bpi-kicker{font-size:8px;letter-spacing:1.4px;font-weight:800;color:#C29AD7}.bpi-title{font-size:21px;font-weight:750;letter-spacing:-.4px;margin:2px 0}.bpi-sub{font-size:9px;color:#BDA9CB}.bpi-month{text-align:right}.bpi-month span{display:block;color:#BDA9CB;font-size:8px;font-weight:700;letter-spacing:.6px}.bpi-month b{display:block;font-size:16px;margin-top:3px;color:#EAC4FA}.bpi-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;flex:none}.bpi-seg{display:flex;gap:3px;background:rgba(15,8,27,.38);border:1px solid rgba(219,99,255,.17);padding:3px;border-radius:8px;align-items:center}.bpi-root button,.bpi-root select{font:inherit;color:#D5BDDF;outline:none;border:1px solid transparent;cursor:pointer;background:transparent;border-radius:5px;font-size:10px;font-weight:650;padding:5px 9px;white-space:nowrap}.bpi-root button:hover,.bpi-root button:focus-visible,.bpi-root select:focus-visible{border-color:#D08BEF;color:white}.bpi-root button[aria-pressed=true]{background:linear-gradient(110deg,rgba(133,64,178,.64),rgba(219,99,255,.24));border-color:rgba(219,99,255,.4);color:#FFF}.bpi-root button:disabled{opacity:.3;cursor:default}.bpi-scope{display:flex;gap:6px;align-items:center}.bpi-root select{border:1px solid rgba(219,99,255,.25);background:#352044;max-width:155px;height:28px}.bpi-root option{background:#352044;color:#F5E6FB}.bpi-summary{height:35px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.15fr;gap:7px;flex:none}.bpi-stat{padding:4px 9px;background:rgba(219,99,255,.07);border:1px solid rgba(219,99,255,.14);border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}.bpi-stat span{font-size:8px;color:#C3A8D0;letter-spacing:.3px;font-weight:700}.bpi-stat b{font-size:13px;color:#F4DFFF;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}.bpi-tablehead,.bpi-row{display:grid;grid-template-columns:39px 201px minmax(0,1fr) 99px 92px 74px;gap:9px;align-items:center;padding:0 7px}.bpi-tablehead{height:20px;flex:none;font-size:8px;letter-spacing:.6px;font-weight:750;color:#B99BCB;border-bottom:1px solid rgba(219,99,255,.2)}.bpi-tablehead span:nth-child(n+4){text-align:right}.bpi-rows{min-height:0;flex:1;display:grid;grid-template-rows:repeat(10,minmax(0,1fr));gap:2px}.bpi-row{min-height:0;border-bottom:1px solid rgba(219,99,255,.085);border-radius:5px;cursor:default;position:relative;outline:none}.bpi-row:hover,.bpi-row:focus-visible{background:rgba(219,99,255,.09);border-bottom-color:rgba(219,99,255,.45)}.bpi-rank{font-size:13px;font-weight:750;color:#C6A7D7;font-variant-numeric:tabular-nums}.bpi-row:first-child .bpi-rank{color:#F0C0FF}.bpi-branch{min-width:0;display:flex;align-items:center;gap:7px}.bpi-dot{height:7px;width:7px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}.bpi-branchtext{min-width:0}.bpi-name{font-size:11px;line-height:13px;font-weight:700;color:#F0DFF8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bpi-location{font-size:8px;line-height:10px;color:#B69DC5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bpi-track{height:23px;position:relative;border-radius:4px;background:rgba(9,4,19,.25);overflow:hidden}.bpi-now,.bpi-prev{position:absolute;left:0;min-width:0;border-radius:3px;transition:width .18s ease;max-width:100%}.bpi-now{top:3px;height:10px;background:linear-gradient(90deg,#793EB7,#DB83FA);box-shadow:0 0 9px rgba(219,99,255,.18)}.bpi-prev{bottom:3px;height:4px;background:#A28BAD;opacity:.65}.bpi-bench{position:absolute;top:0;bottom:0;border-left:1px dashed #F8E8FF;opacity:.55;z-index:2;pointer-events:none}.bpi-num,.bpi-move,.bpi-growth{text-align:right;white-space:nowrap;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}.bpi-num{color:#F8EEFC;font-size:12px}.bpi-pos{color:#66E2BA}.bpi-neg{color:#FF708E}.bpi-neutral{color:#BDA9CB}.bpi-footer{height:26px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(219,99,255,.16);padding-top:4px}.bpi-legend{display:flex;gap:12px;align-items:center;font-size:9px;color:#BDA9CB;white-space:nowrap}.bpi-legend span{display:flex;align-items:center;gap:5px}.bpi-swatch{display:inline-block;width:15px;height:6px;border-radius:3px;background:#CB75ED}.bpi-swatch.old{background:#A28BAD}.bpi-swatch.bench{width:12px;height:0;border-top:1px dashed #F8E8FF;border-radius:0;background:none}.bpi-pages{display:flex;gap:5px;align-items:center;font-size:9px;color:#D5BDDF}.bpi-pages button{padding:3px 8px;background:rgba(219,99,255,.09);border-color:rgba(219,99,255,.17)}.bpi-empty{grid-row:1/-1;align-self:center;text-align:center;color:#C6ADD4;font-size:13px}.bpi-data{display:none!important}.bpi-tip{position:absolute;z-index:5;pointer-events:none;display:none;width:250px;padding:10px 12px;border-radius:10px;border:1px solid rgba(219,99,255,.6);background:linear-gradient(135deg,#402453,#20112E);box-shadow:0 8px 26px rgba(0,0,0,.45);color:#F5E6FB}.bpi-tip h3{margin:0 0 4px;font-size:13px;color:#F0CFFF}.bpi-tip small{display:block;font-size:9px;color:#BDA9CB;margin-bottom:6px}.bpi-tipline{display:flex;justify-content:space-between;gap:10px;font-size:10px;line-height:16px}.bpi-tipline b{white-space:nowrap;color:#FFF}.bpi-tipline span{color:#D4BEDF}.bpi-tip hr{border:0;border-top:1px solid rgba(219,99,255,.2);margin:5px 0}.bpi-note{font-size:8px;color:#A991B8;margin-left:3px}</style>"
+
+VAR _Body =
+    "<div class='bpi-head'><div><div class='bpi-kicker'>BRANCH INTELLIGENCE / NETWORK BENCHMARKING</div><div class='bpi-title'>Branch Performance Intelligence</div><div class='bpi-sub'>Compare branches, track ranking movement and benchmark monthly performance</div></div><div class='bpi-month'><span>REPORTING MONTH</span><b>__MONTH__</b></div></div>"
+    & "<div class='bpi-tools'><div class='bpi-seg' aria-label='Select metric'><button data-metric='volume' aria-pressed='true'>Transaction volume</button><button data-metric='value' aria-pressed='false'>Transaction value</button><button data-metric='average' aria-pressed='false'>Avg. transaction</button><button data-metric='share' aria-pressed='false'>Branch channel share</button></div><div class='bpi-scope'><select class='bpi-province' aria-label='Province'><option value=''>All provinces</option></select><div class='bpi-seg' aria-label='Ranking view'><button data-view='all' aria-pressed='true'>All</button><button data-view='top' aria-pressed='false'>Top 10</button><button data-view='bottom' aria-pressed='false'>Bottom 10</button></div></div></div>"
+    & "<div class='bpi-summary'><div class='bpi-stat'><span>NETWORK METRIC</span><b data-stat='total'>—</b></div><div class='bpi-stat'><span>AVG. PER BRANCH</span><b data-stat='benchmark'>—</b></div><div class='bpi-stat'><span>ABOVE BENCHMARK</span><b data-stat='above'>—</b></div><div class='bpi-stat'><span>BRANCHES IN SCOPE</span><b data-stat='count'>—</b></div></div>"
+    & "<div class='bpi-tablehead'><span>RANK</span><span>BRANCH / LOCATION</span><span>CURRENT VS PREVIOUS MONTH</span><span>CURRENT</span><span>MoM CHANGE</span><span>RANK Δ</span></div><div class='bpi-rows'><div class='bpi-empty'>Interactive ranking requires script-enabled HTML Content.</div></div>"
+    & "<div class='bpi-footer'><div class='bpi-legend'><span><i class='bpi-swatch'></i>Current month</span><span><i class='bpi-swatch old'></i>Previous month</span><span><i class='bpi-swatch bench'></i>Branch average</span><span class='bpi-note'>Hover for full metrics</span></div><div class='bpi-pages'><button data-page='prev' aria-label='Previous page'>‹</button><span class='bpi-pageinfo'>—</span><button data-page='next' aria-label='Next page'>›</button></div></div><div class='bpi-tip' role='tooltip'></div>"
+
+VAR _JS =
+    "(function(){"
+    & "var script=document.currentScript;var root=script&&script.parentElement;if(!root||!root.classList.contains('bpi-root')){var roots=document.querySelectorAll('.bpi-root');root=roots[roots.length-1];}if(!root||root.dataset.ready==='1')return;root.dataset.ready='1';"
+    & "var q=function(s){return root.querySelector(s);},qa=function(s){return Array.from(root.querySelectorAll(s));};var rows=q('.bpi-rows'),tip=q('.bpi-tip'),province=q('.bpi-province');var metric='volume',view='all',page=0,pageSize=10;"
+    & "var data=qa('.bpi-data i').map(function(e){var d=e.dataset;return {id:d.id,name:d.name,city:d.city,province:d.province||'Unknown',type:d.type,n:Number(d.n)||0,p:Number(d.p)||0,v:Number(d.v)||0,w:Number(d.w)||0,a:Number(d.a)||0,b:Number(d.b)||0};});"
+    & "var currentAvailable=data.some(function(d){return d.a>0;}),previousAvailable=data.some(function(d){return d.b>0;});"
+    & "var opts=Array.from(new Set(data.map(function(d){return d.province;}))).sort();opts.forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p;province.appendChild(o);});"
+    & "var labels={volume:'Transaction volume',value:'Transaction value',average:'Average transaction',share:'Branch channel share'};var integer=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});var money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol',maximumFractionDigits:2});"
+    & "function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}"
+    & "function num(x,m,compact){if(x===null||!Number.isFinite(x))return '—';if(m==='share')return (x*100).toFixed(1)+'%';var a=Math.abs(x),pre=m==='volume'?'':'$';if(compact&&a>=1000){var div=a>=1e9?1e9:a>=1e6?1e6:1e3;return (x<0?'−':'')+pre+(a/div).toFixed(div===1e3?1:2).replace(/\.0+$/,'')+(div===1e9?'B':div===1e6?'M':'K');}return m==='volume'?integer.format(x):money.format(x);}"
+    & "function val(d,m,old){if(old?!previousAvailable:!currentAvailable)return null;var n=old?d.p:d.n,v=old?d.w:d.v,a=old?d.b:d.a;if(m==='volume')return n;if(m==='value')return v;if(m==='average')return n>0?v/n:null;return a>0?n/a:null;}"
+    & "function rank(items,field){var ordered=items.filter(function(d){return d[field]!==null;}).sort(function(a,b){return b[field]-a[field]||a.name.localeCompare(b.name)||a.id.localeCompare(b.id);});var result=new Map(),last=null,r=0;ordered.forEach(function(d,i){if(i===0||d[field]!==last)r=i+1;result.set(d.id,r);last=d[field];});return result;}"
+    & "function sign(x){return x===null||Math.abs(x)<0.05?'bpi-neutral':x>0?'bpi-pos':'bpi-neg';}"
+    & "function change(c,p,m){if(c===null||p===null)return null;if(m==='share')return (c-p)*100;return p===0?null:(c-p)/Math.abs(p)*100;}"
+    & "function chtext(c,m){return c===null?'—':(Math.abs(c)<0.05?'':c>0?'+':'−')+Math.abs(c).toFixed(1)+(m==='share'?' pp':'%');}"
+    & "function color(p){return {'Ontario':'#DB83FA','British Columbia':'#66E2BA','Alberta':'#FFBD73'}[p]||'#A991FF';}"
+    & "function setstat(key,text){q('[data-stat='+key+']').textContent=text;}"
+    & "function line(k,v){var row=el('div','bpi-tipline');row.append(el('span','',k),el('b','',v));tip.appendChild(row);}"
+    & "function show(d,r){tip.replaceChildren(el('h3','',d.name),el('small','',d.city+' · '+d.province+' · '+d.type));line('Reporting month',q('.bpi-month b').textContent);line(labels[metric],num(d.cur,metric,false));line('Previous month',num(d.prev,metric,false));line('Monthly change',chtext(change(d.cur,d.prev,metric),metric));line('Current / previous rank',(d.rk||'—')+' / '+(d.pr||'—'));tip.appendChild(el('hr'));line('Branch transactions',num(val(d,'volume',false),'volume',false));line('Branch transaction value',num(val(d,'value',false),'value',false));line('Average transaction',num(val(d,'average',false),'average',false));line('Branch channel share',num(val(d,'share',false),'share',false));tip.style.display='block';var rr=root.getBoundingClientRect(),ar=r.getBoundingClientRect();var sy=rr.height/root.offsetHeight||1,sx=rr.width/root.offsetWidth||1;tip.style.left=Math.max(8,Math.min(root.clientWidth-tip.offsetWidth-8,(ar.left-rr.left)/sx+255))+'px';tip.style.top=Math.max(8,Math.min(root.clientHeight-tip.offsetHeight-8,(ar.bottom-rr.top)/sy+3))+'px';}"
+    & "function hide(){tip.style.display='none';}"
+    & "function render(){hide();var scope=data.filter(function(d){return !province.value||d.province===province.value;}).map(function(d){return Object.assign({},d,{cur:val(d,metric,false),prev:val(d,metric,true)});});var eligible=scope.filter(function(d){return d.cur!==null;});var ranks=rank(scope,'cur'),prevRanks=rank(scope,'prev');var avg=eligible.length?eligible.reduce(function(s,d){return s+d.cur;},0)/eligible.length:null;var sum=function(key){return scope.reduce(function(s,d){return s+d[key];},0);};var total=!currentAvailable?null:metric==='volume'?sum('n'):metric==='value'?sum('v'):metric==='average'?(sum('n')?sum('v')/sum('n'):null):(sum('a')?sum('n')/sum('a'):null);setstat('total',num(total,metric,true));setstat('benchmark',num(avg,metric,true));setstat('above',avg===null?'—':eligible.filter(function(d){return d.cur>avg;}).length+' / '+eligible.length);setstat('count',String(scope.length));"
+    & "var max=Math.max(1e-9,...scope.flatMap(function(d){return [Math.abs(d.cur||0),Math.abs(d.prev||0)];}),Math.abs(avg||0));var anyNegative=scope.some(function(d){return (d.cur||0)<0||(d.prev||0)<0;});q('.bpi-note').textContent=anyNegative?'Bars show magnitude; signed values at right':'Hover for full metrics';var sorted=eligible.sort(function(a,b){return (view==='bottom'?a.cur-b.cur:b.cur-a.cur)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id);});if(view!=='all')sorted=sorted.slice(0,10);var pages=Math.max(1,Math.ceil(sorted.length/pageSize));page=Math.min(Math.max(0,page),pages-1);var visible=sorted.slice(page*pageSize,(page+1)*pageSize);rows.replaceChildren();if(!visible.length)rows.appendChild(el('div','bpi-empty','No available values for the selected metric and filters.'));"
+    & "visible.forEach(function(d){d.rk=ranks.get(d.id);d.pr=prevRanks.get(d.id);var delta=d.pr===undefined?null:d.pr-d.rk;var growth=change(d.cur,d.prev,metric);var row=el('div','bpi-row');row.tabIndex=0;var rankCell=el('div','bpi-rank',String(d.rk).padStart(2,'0'));var branch=el('div','bpi-branch'),dot=el('i','bpi-dot');dot.style.background=color(d.province);dot.style.color=color(d.province);var bt=el('div','bpi-branchtext');bt.append(el('div','bpi-name',d.name),el('div','bpi-location',d.city+' · '+d.province));branch.append(dot,bt);var track=el('div','bpi-track');var now=el('i','bpi-now'),prev=el('i','bpi-prev'),bench=el('i','bpi-bench');now.style.width=Math.abs(d.cur)/max*100+'%';if(d.cur<0)now.style.background='#FF708E';if(d.prev!==null)prev.style.width=Math.abs(d.prev)/max*100+'%';if(avg!==null){bench.style.left=Math.abs(avg)/max*100+'%';}else{bench.style.display='none';}track.append(prev,now,bench);var amount=el('div','bpi-num',num(d.cur,metric,metric!=='volume'));var grow=el('div','bpi-growth '+sign(growth),chtext(growth,metric));var move=el('div','bpi-move '+sign(delta),delta===null?'—':delta>0?'▲ '+delta:delta<0?'▼ '+Math.abs(delta):'— 0');row.append(rankCell,branch,track,amount,grow,move);row.addEventListener('mouseenter',function(){show(d,row);});row.addEventListener('mouseleave',hide);row.addEventListener('focus',function(){show(d,row);});row.addEventListener('blur',hide);rows.appendChild(row);});"
+    & "q('.bpi-pageinfo').textContent=visible.length?(page*pageSize+1)+'–'+(page*pageSize+visible.length)+' of '+sorted.length:'0 branches';q('[data-page=prev]').disabled=page===0;q('[data-page=next]').disabled=page>=pages-1;"
+    & "}"
+    & "qa('[data-metric]').forEach(function(b){b.addEventListener('click',function(){metric=b.dataset.metric;page=0;qa('[data-metric]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});render();});});qa('[data-view]').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.view;page=0;qa('[data-view]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});render();});});province.addEventListener('change',function(){page=0;render();});q('[data-page=prev]').addEventListener('click',function(){page--;render();});q('[data-page=next]').addEventListener('click',function(){page++;render();});render();"
+    & "})();"
+
+
+/* RESPONSIVE SIZE — Power BI visual resize handles */
+VAR _ResizeCSS =
+    "<style>.bpi-fit{width:100%;height:100vh;min-width:0;min-height:0;position:relative;overflow:hidden;box-sizing:border-box;}.bpi-fit>.bpi-root{position:absolute;left:0;top:0;margin:0;transform-origin:top left;}</style>"
+
+VAR _ResizeJS =
+    "(function(){
+var script=document.currentScript;
+var fit=script&&script.parentElement;
+if(!fit||!fit.classList.contains('bpi-fit')){var fits=document.querySelectorAll('.bpi-fit');fit=fits[fits.length-1];}
+if(!fit||fit.dataset.resizeReady==='1')return;
+fit.dataset.resizeReady='1';
+var root=fit.querySelector('.bpi-root');if(!root)return;
+var raf=0;
+function resize(){
+raf=0;if(!fit.isConnected)return;
+var r=fit.getBoundingClientRect();
+var viewportH=document.documentElement.clientHeight||window.innerHeight;
+var h=Math.max(0,viewportH-Math.max(0,r.top));
+if(h>0&&Math.abs(fit.clientHeight-h)>1)fit.style.height=h+'px';
+var w=fit.clientWidth;h=fit.clientHeight;
+if(w<=0||h<=0)return;
+var scale=Math.min(w/1060,h/490);
+root.style.width=(w/scale)+'px';
+root.style.height=(h/scale)+'px';
+root.style.transform='scale('+scale+')';
+var tip=root.querySelector('.bpi-tip');if(tip)tip.style.display='none';
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(resize);}
+resize();
+if(typeof ResizeObserver!=='undefined'){var observer=new ResizeObserver(schedule);observer.observe(fit);}
+window.addEventListener('resize',schedule);
+})();"
+
+RETURN
+    _CSS & _ResizeCSS
+    & "<div class='bpi-fit'>"
+    & "<div class='bpi-root'>"
+    & SUBSTITUTE ( _Body, "__MONTH__", _ReportMonthText )
+    & "<div class='bpi-data' aria-hidden='true'>" & _Data & "</div>"
+    & "<script type='text/javascript'>" & _JS & "</script>"
+    & "</div>"
+    & "<script type='text/javascript'>" & _ResizeJS & "</script>"
+    & "</div>"
