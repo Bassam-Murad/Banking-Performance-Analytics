@@ -1,10 +1,18 @@
 # Source datasets
 
-This directory is reserved for the original synthetic Excel datasets used by Banking Performance Analytics.
+This directory documents the original Excel datasets hosted in GitHub Release v1.0.0.
 
 ## Dataset inventory
 
-Pending upload and verification. The inventory will list actual workbook names, sheets, table mappings and row counts after inspection.
+| Workbook | Size |
+| --- | ---: |
+| [Bank.Financial.Monthly.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Bank.Financial.Monthly.xlsx) | 272 KiB |
+| [Banking.Data.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Data.xlsx) | 139.92 MiB |
+| [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx) | 1.71 MiB |
+
+The release filenames and sizes are verified. Sheet names, row counts, original local filenames and table mappings remain pending inspection. GitHub may normalize filenames; check Power Query source references before refreshing.
+
+[View full release](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/tag/v1.0.0).
 
 ## Data handling
 
