@@ -81,6 +81,7 @@ The financial monthly outstanding balance and detailed current active exposure a
 - [x] Independently author and run four synthetic-data SQL validation queries, clearly distinguished from original report ETL. [SQL showcase](../sql/README.md).
 - [x] Perform a limited scan of current tracked text files for common credential formats, quoted credential assignments and Windows local user paths: 37 inspected before adding the SQL showcase, no pattern matches.
 - [ ] Desktop refresh and DAX runtime validation deferred by owner; do not treat as passed.
-- [ ] Complete confidentiality review of binaries and repository history, then obtain explicit publication approval.
+- [x] Review accessible repository history, media, Excel metadata and accessible PBIX parts. See [pre-publication privacy review](privacy-review.md) for scope and limitations.
+- [ ] Obtain owner confirmation of confidentiality of compressed PBIX/model source metadata and intended public release of full assets, then explicit publication approval.
 
 Power BI Desktop and its semantic-model runtime were not available in the Linux audit environment. Exact Power Query M, source paths, relationship metadata, runtime visual compatibility and successful refresh therefore remain unverified. No public visibility change was made. Follow the [local setup and refresh guide](refresh-guide.md) to finish the Desktop checks.
