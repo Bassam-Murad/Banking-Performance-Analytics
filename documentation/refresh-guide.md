@@ -2,7 +2,7 @@
 
 ## Status
 
-The release assets exist and their filenames and sizes are verified. The following is a practical setup procedure; no successful refresh has yet been independently demonstrated. Exact original file paths and query-to-sheet mappings are unknown.
+The four downloaded-format release assets were verified byte-for-byte against the original saved PBIX and Excel files using the SHA-256 digests in GitHub Release v1.0.0. ZIP integrity checks passed for all four archives, and workbook sheets and report layout were inspected on 18 December 2026. A successful Power BI Desktop refresh has not yet been independently demonstrated. Exact original Power Query source paths, M steps and query-to-sheet bindings remain unknown because they could not be extracted from the compressed PBIX model in this environment.
 
 ## 1. Download all four assets
 
@@ -12,6 +12,20 @@ The release assets exist and their filenames and sizes are verified. The followi
 - [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx)
 
 Use a separate local folder, e.g. C:\BankingPortfolio\, with Data and Report subfolders. GitHub-normalized filenames may differ from the original Power Query paths. Keep the original download as backup.
+
+### Verified workbook inventory
+
+The following sheets exist in the exact release files. Use this inventory to inspect the actual Power Query navigation steps; it is not proof of which queries are bound to which sheet.
+
+| Release file | Relevant sheets and data-row counts |
+| --- | --- |
+| `Banking.Data.xlsx` | DimBranch (18), DimProduct (8), DimCustomer (400,000), FactAccount (580,000), FactLoan (300,000), FactTransaction (900,000), DimDate (1,004) |
+| `Bank.Financial.Monthly.xlsx` | FactFinancialMonthly (1,782) |
+| `Monthly.Snapshots.-.2024.to.2026.xlsx` | FactAccountMonthly (10,620), FactLoanMonthly (28,885), FactCustomerMonthly (3,564), DimBranch (18), DimProduct (8) |
+
+Detailed workbook row extents are declared worksheet dimensions; the customer, loan, transaction and monthly counts are independently read or streamed in the source audit. Reference sheets (Data Dictionary, Project Guide and README) are not model fact tables. DimSegment and All Measures exist in the PBIX diagram but are not standalone Excel sheets; inspect their actual definitions in Power BI.
+
+**File naming:** the original uploaded filenames contain spaces (e.g. `Banking Data.xlsx`); GitHub release filenames contain periods. Select the actual filenames above in Power BI instead of relying on the original absolute paths.
 
 ## 2. Configure source paths
 
@@ -35,11 +49,12 @@ No Power BI Service or Report Server deployment has been performed. Configure a 
 
 | Check | Status |
 | --- | --- |
-| Release assets present | Verified via GitHub metadata |
-| Workbook sheet names and mappings | Pending inspection |
+| Release assets present and intact | Verified SHA-256 equality and archive CRC for all four files |
+| Workbook sheet names and row extents | Verified; exact Power Query navigation bindings pending |
 | Source paths and query transformations | Pending inspection |
 | Desktop refresh | Not tested |
-| KPI reconciliation and visual runtime | Not tested |
+| Excel-to-web aggregate reconciliation | See [source validation record](validation-audit.md) |
+| Desktop DAX parity and custom visual runtime | Not tested |
 | Service refresh and RLS enforcement | Not deployed |
 
 [Data dictionary](data-dictionary.md) · [Project overview](../README.md)
