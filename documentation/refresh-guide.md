@@ -23,7 +23,7 @@ The following sheets exist in the exact release files. Use this inventory to ins
 | `Bank.Financial.Monthly.xlsx` | FactFinancialMonthly (1,782) |
 | `Monthly.Snapshots.-.2024.to.2026.xlsx` | FactAccountMonthly (10,620), FactLoanMonthly (28,885), FactCustomerMonthly (3,564), DimBranch (18), DimProduct (8) |
 
-Detailed workbook row extents are declared worksheet dimensions; the customer, loan, transaction and monthly counts are independently read or streamed in the source audit. Reference sheets (Data Dictionary, Project Guide and README) are not model fact tables. DimSegment and All Measures exist in the PBIX diagram but are not standalone Excel sheets; inspect their actual definitions in Power BI.
+Detailed workbook row extents are declared worksheet dimensions; customer, loan, transaction and monthly counts are independently read or streamed in the source audit. FactAccount's 580,000 data rows were confirmed by counting worksheet XML row elements excluding the header. The 11 distinct source tables total 2,225,881 data rows, excluding shared dimension duplicates and model-only tables. Reference sheets (Data Dictionary, Project Guide and README) are not model fact tables. DimSegment and All Measures exist in the PBIX diagram but are not standalone Excel sheets; inspect their actual definitions in Power BI.
 
 **File naming:** the original uploaded filenames contain spaces (e.g. `Banking Data.xlsx`); GitHub release filenames contain periods. Select the actual filenames above in Power BI instead of relying on the original absolute paths.
 
