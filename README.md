@@ -16,7 +16,7 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 
 **Status:** Five analytical pages demonstrated in Power BI and implemented in a public interactive web portfolio. Source-to-web aggregate data validation passed on 18 December 2026; Power BI Desktop refresh, exact semantic-model parity and the repository's final release approval remain pending.
 
-**Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta.
+**Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta. The 11 distinct data-bearing source tables contain **2,225,881 data rows** (excluding duplicate reference sheets, derived model-only tables and the measures table).
 
 ## Portfolio website
 
@@ -217,6 +217,10 @@ The dedicated `All Measures` table uses display folders for analytical pages, co
 
 [View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
 
+## Independent SQL validation showcase
+
+Four read-only analytical SQL queries were created and tested using the original synthetic monthly Excel datasets. They demonstrate financial KPIs with calendar-aligned comparisons, province-level deposits, customer status counts and active-loan risk. They are supplemental portfolio examples, not original report ETL or confidential employer SQL. [SQL queries and reproducible execution guide](sql/README.md).
+
 ## Architecture, reproducibility and security
 
 | Documentation | Scope |
@@ -251,7 +255,8 @@ See the [RLS design, illustrative DAX and planned acceptance tests](documentatio
 | Data modeling | Power BI semantic model |
 | Calculations | DAX |
 | Custom visualization | HTML, CSS, SVG |
-| Data preparation | SQL / Power Query |
+| Data sources and preparation | Excel / Power Query (original report; source bindings not revalidated) |
+| Independent validation | SQLite SQL / Python (supplemental showcase) |
 | Data source | Synthetic banking dataset |
 | Documentation and versioning | GitHub |
 
@@ -309,13 +314,15 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Verify release file SHA-256 digests, ZIP integrity, workbook sheet inventory, PBIX diagram and page layout
 - [x] Reconcile tested source-to-web aggregate values across all five pages (142,098 comparisons, zero mismatches; see audit)
 - [ ] Inspect exact Power Query source paths, navigation bindings and complete model metadata in Power BI Desktop
-- [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
+- [ ] Power BI Desktop refresh test deferred by project owner (not independently tested)
 - [x] Document and integrate seven selected DAX/HTML visual measures
-- [ ] Document SQL logic if supplied and validate selected measures in Power BI
+- [x] Add and execute independent portfolio-safe SQL validation examples (original report SQL was not supplied)
+- [ ] Power BI Desktop DAX/runtime validation deferred by project owner; not performed in this review
 - [x] Document semantic model architecture and proposed RLS design (not implemented)
 - [ ] Verify actual relationships and quantified analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
-- [ ] Complete final privacy and portfolio review
+- [x] Scan current tracked HTML, CSS, JS, DAX and Markdown files for common credential and local user-path patterns (no matches)
+- [ ] Complete final privacy and portfolio review, including historical commits and PBIX compressed model/source metadata
 
 ## Data privacy
 
