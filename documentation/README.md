@@ -8,6 +8,7 @@ Technical documentation for Banking Performance Analytics, a synthetic Canadian 
 | [Data dictionary](data-dictionary.md) | Known tables, columns and metric definitions from the seven supplied measures |
 | [Local setup and refresh guide](refresh-guide.md) | Release downloads, Power Query source configuration and validation |
 | [Release reproducibility and source validation](validation-audit.md) | Asset checksums, workbook and PBIX structure, source-to-web reconciliation |
+| [Pre-publication privacy review](privacy-review.md) | Historical and current repository text, media, archive checks and remaining owner confirmation |
 | [Proposed row-level security](row-level-security.md) | Future enterprise deployment, roles, dynamic RLS and test matrix |
 
 **Documentation basis:** existing project README/model screenshot reference, seven original DAX measures and verified v1.0.0 release metadata. The release binaries have now been inspected in the source audit: sheet names, monthly row counts, PBIX diagram and page layout are verified, and 142,098 aggregate comparisons passed. Power BI Desktop refresh, actual storage mode, query steps, relationships/cardinality and active/inactive settings still require semantic-model inspection.
