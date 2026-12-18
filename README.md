@@ -14,13 +14,13 @@
 
 An executive-level, multi-page Microsoft Power BI report for a fictional Canadian retail bank. The project combines banking analytics, dimensional data modeling, advanced DAX and custom HTML/CSS/SVG visualizations in a unified financial intelligence experience.
 
-**Status:** Five analytical pages demonstrated in Power BI; portfolio documentation and remaining analytical areas are under development.
+**Status:** Five analytical pages demonstrated in Power BI and implemented in a public interactive web portfolio. Source-to-web aggregate data validation passed on 18 December 2026; Power BI Desktop refresh, exact semantic-model parity and the repository's final release approval remain pending.
 
 **Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta.
 
 ## Portfolio website
 
-**Bamour Portfolio** is implemented in this private repository with a black/white/soft-gold personal theme, an animated intelligence artwork, collapsible left navigation and expandable project submenu. The banking case study retains its own purple theme. Public deployment and media playback verification are pending approval and final review.
+**[Bamour Portfolio](https://bassam-murad.github.io/)** is publicly hosted on GitHub Pages in a separate dedicated repository. The website includes the five interactive Banking Performance Analytics dashboard pages and uses a distinct purple case-study theme. This banking source repository and its release assets remain private pending final review and approval.
 
 - [Bamour Portfolio homepage source](index.html)
 - [Project collection](projects.html) · [Expertise](expertise.html) · [About Me](about.html) · [Certifications](certifications.html) · [Technical Lab](technical-lab.html) · [Contact](contact.html)
@@ -38,11 +38,11 @@ An executive-level, multi-page Microsoft Power BI report for a fictional Canadia
 | [Banking.Data.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Data.xlsx) | 139.92 MiB | Excel dataset |
 | [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx) | 1.71 MiB | Excel dataset |
 
-The files are hosted as GitHub Release assets rather than committed into the repository. Access remains restricted while the repository is private. Workbook contents, source path configuration and refresh behavior are pending validation. See [dataset inventory](data/README.md) and [report setup notes](dashboard/README.md).
+The files are hosted as GitHub Release assets rather than committed into the repository. Access remains restricted while the repository is private. The four original saved files match the GitHub release SHA-256 digests, all archive CRC checks passed, and workbook sheets were inspected. Actual Power Query source mappings and refresh behavior remain pending Desktop validation. See the [validation audit](documentation/validation-audit.md). See [dataset inventory](data/README.md) and [report setup notes](dashboard/README.md).
 
 ## Interactive web dashboard
 
-[Open the standalone dashboard source](projects/interactive-banking.html). All five completed report pages are now available: Executive Summary, Financial Performance, Loan Portfolio, Deposit Intelligence Hub and Branch Performance. Download and extract the full repository ZIP, open index.html, and launch the interactive dashboard. It uses original synthetic data aggregates and exported Power BI visual code with browser-side calculations, without a server or visitor login. Exact Power BI parity remains under validation. [Web data definitions and validation notes](documentation/web-dashboard.md).
+[Open the live interactive dashboard](https://bassam-murad.github.io/projects/interactive-banking.html) · [Standalone dashboard source](projects/interactive-banking.html). All five completed report pages are now available: Executive Summary, Financial Performance, Loan Portfolio, Deposit Intelligence Hub and Branch Performance. Download and extract the full repository ZIP, open index.html, and launch the interactive dashboard. It uses original synthetic data aggregates and exported Power BI visual code with browser-side calculations, without a server or visitor login. Independent source-to-web reconciliation passed 142,098 aggregate-value comparisons with no mismatches at the stated tolerance. Exact Power BI runtime parity remains under validation. [Validation audit](documentation/validation-audit.md). [Web data definitions and validation notes](documentation/web-dashboard.md).
 
 ## Dashboard showcase
 
@@ -195,7 +195,7 @@ The Power BI semantic model contains **13 tables: 5 dimension tables, 7 fact tab
 
 Geographic hierarchy: `Country → Province → City → Branch`.
 
-The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. See the [semantic model and architecture](documentation/data-model.md) and [data dictionary](documentation/data-dictionary.md) for documented table purposes, known column references and metric definitions. Exact relationship properties and source mappings remain pending model inspection.
+The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. See the [semantic model and architecture](documentation/data-model.md) and [data dictionary](documentation/data-dictionary.md) for documented table purposes, known column references and metric definitions. The PBIX diagram confirms all 13 table names. Exact relationship properties and source mappings remain pending Desktop semantic-model inspection.
 
 <p align="center">
   <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png">
@@ -224,6 +224,7 @@ The dedicated `All Measures` table uses display folders for analytical pages, co
 | [Semantic model and architecture](documentation/data-model.md) | 13-table design, logical data flow and temporal semantics |
 | [Data dictionary](documentation/data-dictionary.md) | Source-grounded field inventory and KPI definitions |
 | [Local setup and refresh guide](documentation/refresh-guide.md) | Download, configure source paths and validate report refresh |
+| [Release reproducibility and source validation](documentation/validation-audit.md) | Asset integrity, workbook/PBIX inventory and 142,098 source-to-web comparisons |
 | [Row-level security — proposed deployment design](documentation/row-level-security.md) | Dynamic branch-level authorization and planned security tests |
 
 ### Row-level security (RLS)
@@ -299,12 +300,15 @@ This structure describes the intended portfolio release; files will be added pro
 - [x] Build and redesign Bamour Portfolio with seven personal sections, animated intelligence artwork and left navigation; preserve banking case study with MP4 player and image gallery
 - [ ] Review profile details, supply verified certifications and career history; test redesigned navigation and animations in browser
 - [x] Complete and link published release assets (PBIX and Excel workbooks)
-- [ ] Establish dedicated personal-site repository for the permanent portfolio address, if desired
-- [ ] Enable GitHub Pages after privacy review and approval of public release; test video playback and image viewing on desktop and mobile
+- [x] Establish dedicated personal-site repository for the permanent portfolio address
+- [x] Publish the separate personal-site repository through GitHub Pages
+- [ ] Complete final media playback and image viewing checks on desktop and mobile
 - [x] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document their filenames under data/
 - [x] Upload Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
 - [x] Document known field definitions and local refresh procedure
-- [ ] Inspect exact Power Query source paths, workbook sheets and complete metadata
+- [x] Verify release file SHA-256 digests, ZIP integrity, workbook sheet inventory, PBIX diagram and page layout
+- [x] Reconcile tested source-to-web aggregate values across all five pages (142,098 comparisons, zero mismatches; see audit)
+- [ ] Inspect exact Power Query source paths, navigation bindings and complete model metadata in Power BI Desktop
 - [ ] Test the downloaded PBIX and dataset refresh on a separate local folder
 - [x] Document and integrate seven selected DAX/HTML visual measures
 - [ ] Document SQL logic if supplied and validate selected measures in Power BI
