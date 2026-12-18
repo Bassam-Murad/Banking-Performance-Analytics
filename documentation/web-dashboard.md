@@ -1,6 +1,6 @@
 # Independent interactive web dashboard
 
-All five populated Power BI report pages have a standalone browser version. The portfolio is still private; GitHub Pages publication is pending approval. Download and extract the complete repository ZIP, open index.html, select the banking project and launch the dashboard. No Power BI Service, external API or database is required. Current Chrome/Edge/Firefox versions support the gzip DecompressionStream used in the three new pages.
+All five populated Power BI report pages have a standalone browser version. The [portfolio website](https://bassam-murad.github.io/) is published via a separate GitHub Pages repository. This banking source repository remains private. Download and extract the complete repository ZIP, open index.html, select the banking project and launch the dashboard. No Power BI Service, external API or database is required. Current Chrome/Edge/Firefox versions support the gzip DecompressionStream used in the three new pages.
 
 | Report page | Web source | Main visual components |
 |---|---|---|
@@ -21,7 +21,7 @@ Customer Analytics and Transaction Analysis contain no visuals in the original P
 - Loan Portfolio stock and risk are current loan records, not historical month-end exposure. Issue-date originations include subsequently closed loans. 90+ days past due is an exposure-based delinquency proxy, not a regulatory NPL ratio.
 - Deposit headline, geography and segment data use the financial monthly table. Deposit product mix and product movements use account monthly closing balances. Those fact totals are independent, so the movements need not match.
 - Branch volume/value use completed physical-branch transactions; branch-channel share divides by completed transactions across all channels. Digital deposit channel activity means Mobile and Online.
-- Source visual HTML/CSS/JS is adapted from exported DAX, with browser-side calculations and sandboxed iframes. Executive Summary includes independent chart reconstructions. Exact pixel and Power BI semantic model filter-context parity remain unverified.
+- Source visual HTML/CSS/JS is adapted from exported DAX, with browser-side calculations and sandboxed iframes. Executive Summary includes independent chart reconstructions. Independent Excel-to-web aggregate reconciliation passed on 18 December 2026: 142,098 tested values matched at the stated tolerance. See [validation audit](validation-audit.md). Exact pixel and Power BI semantic model filter-context parity remain unverified.
 
 ## September 2026 source checks (all branches and segments)
 
@@ -43,4 +43,4 @@ Customer Analytics and Transaction Analysis contain no visuals in the original P
 
 ## Validation and deployment
 
-All three new pages rendered in Chromium, including initial KPI cards, charts, province filtering, earlier reporting month and reset. Visual-specific controls were smoke-tested; further pointer/keyboard/mobile, navigation and original report reconciliation tests are recommended. Public static hosting cannot enforce secure RLS. The source data is synthetic, but review before public deployment. No repository visibility change or Pages activation has been made.
+All three new pages rendered in Chromium, including initial KPI cards, charts, province filtering, earlier reporting month and reset. Visual-specific controls were smoke-tested; further pointer/keyboard/mobile, navigation and original report reconciliation tests are recommended. Public static hosting cannot enforce secure RLS. The source data is synthetic, but review before public deployment. The separate public portfolio is live; no visibility change has been made to this banking repository. Desktop refresh and DAX runtime parity remain pending.
