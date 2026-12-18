@@ -229,6 +229,7 @@ Four read-only analytical SQL queries were created and tested using the original
 | [Data dictionary](documentation/data-dictionary.md) | Source-grounded field inventory and KPI definitions |
 | [Local setup and refresh guide](documentation/refresh-guide.md) | Download, configure source paths and validate report refresh |
 | [Release reproducibility and source validation](documentation/validation-audit.md) | Asset integrity, workbook/PBIX inventory and 142,098 source-to-web comparisons |
+| [Pre-publication privacy review](documentation/privacy-review.md) | Current and historical files, release metadata, media and remaining owner confirmation |
 | [Row-level security — proposed deployment design](documentation/row-level-security.md) | Dynamic branch-level authorization and planned security tests |
 
 ### Row-level security (RLS)
@@ -322,7 +323,9 @@ This structure describes the intended portfolio release; files will be added pro
 - [ ] Verify actual relationships and quantified analytical findings
 - [ ] Review Customer Analytics and Transaction Analysis
 - [x] Scan current tracked HTML, CSS, JS, DAX and Markdown files for common credential and local user-path patterns (no matches)
-- [ ] Complete final privacy and portfolio review, including historical commits and PBIX compressed model/source metadata
+- [x] Review accessible Git history (131 commits, 125 distinct text revisions), release metadata, historical/current media and public archive inventory; see [privacy review](documentation/privacy-review.md)
+- [ ] Owner confirms privacy of compressed PBIX source metadata and permission to disclose all original release workbooks/PBIX
+- [ ] Obtain explicit public repository release approval
 
 ## Data privacy
 
