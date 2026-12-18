@@ -1,341 +1,180 @@
 # Banking Performance Analytics
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/cover.png">
-    <img src="/Banking_GitHub_Assets/assets/cover.png" alt="Banking Performance Analytics promotional cover" width="1000">
-  </a>
-</p>
-
-*Promotional cover artwork; the gallery below contains actual Power BI screenshots.*
-
 **Financial Intelligence · Performance Insights**
 
-![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black) ![SQL](https://img.shields.io/badge/SQL-6541A5) ![DAX](https://img.shields.io/badge/DAX-6541A5) ![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css&logoColor=white) ![SVG](https://img.shields.io/badge/SVG-FFB13B?logo=svg&logoColor=black)
+An end-to-end business intelligence case study for a fictional Canadian retail bank. The project transforms synthetic financial, lending, deposit, customer and transaction records into actionable executive and branch-level insights using Power BI, dimensional modeling, DAX and custom HTML/CSS/SVG visualizations.
 
-An executive-level, multi-page Microsoft Power BI report for a fictional Canadian retail bank. The project combines banking analytics, dimensional data modeling, advanced DAX and custom HTML/CSS/SVG visualizations in a unified financial intelligence experience.
+[**Launch the live interactive dashboard**](https://bassam-murad.github.io/projects/interactive-banking.html) · [Watch the original Power BI demonstration](https://bassam-murad.github.io/projects/banking-performance-analytics.html#video) · [Explore the portfolio case study](https://bassam-murad.github.io/projects/banking-performance-analytics.html)
 
-**Status:** Five analytical pages demonstrated in Power BI and implemented in a public interactive web portfolio. Source-to-web aggregate data validation passed on 18 December 2026; Power BI Desktop refresh, exact semantic-model parity and the repository's final release approval remain pending.
+[![Actual Power BI Executive Summary — Banking Performance Analytics](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)](https://bassam-murad.github.io/projects/interactive-banking.html)
 
-**Data:** 100% synthetic banking data, covering Ontario, British Columbia and Alberta. The 11 distinct data-bearing source tables contain **2,225,881 data rows** (excluding duplicate reference sheets, derived model-only tables and the measures table).
+*Actual Power BI report screenshot. Select the image to explore the corresponding live web dashboard.*
 
-## Portfolio website
+## Project at a glance
 
-**[Bamour Portfolio](https://bassam-murad.github.io/)** is publicly hosted on GitHub Pages in a separate dedicated repository. The website includes the five interactive Banking Performance Analytics dashboard pages and uses a distinct purple case-study theme. This banking source repository and its release assets remain private pending final review and approval.
+| Report pages | Fact tables | Dimension tables | Source data rows |
+| :---: | :---: | :---: | ---: |
+| 5 | 7 | 5 | 2,225,881 |
 
-- [Bamour Portfolio homepage source](index.html)
-- [Project collection](projects.html) · [Expertise](expertise.html) · [About Me](about.html) · [Certifications](certifications.html) · [Technical Lab](technical-lab.html) · [Contact](contact.html)
-- [Banking case study source](projects/banking-performance-analytics.html)
-- [Website deployment guide](PORTFOLIO-WEBSITE.md)
+- **Geographic coverage:** 3 Canadian provinces, 11 cities and 18 branches.
+- **Data scope:** synthetic banking records and monthly snapshots, January 2024–September 2026.
+- **Technology:** Power BI Desktop, Excel, DAX, HTML, CSS, SVG and JavaScript; supplemental SQL/Python validation.
+- **Model:** seven fact tables, five dimension tables and one dedicated measures table. Source-row count excludes duplicate reference sheets and model-only tables.
 
-## Download the original project files
+## Explore the five completed dashboard pages
 
-[Release v1.0.0 — Complete Project](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/tag/v1.0.0) contains the Power BI report and three Excel source workbooks.
+The Power BI screenshots below are original captures, not generated mockups. Each page also has a standalone, responsive browser implementation that uses the original synthetic source aggregates. Users can select the reporting month, province, city, branch and customer segment and explore the charts and visual controls without a Power BI Service account.
 
-| File | Size | Type |
-| --- | ---: | --- |
-| [Banking.Performance.Analysis.pbix](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Performance.Analysis.pbix) | 75.67 MiB | Power BI report |
-| [Bank.Financial.Monthly.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Bank.Financial.Monthly.xlsx) | 272 KiB | Excel dataset |
-| [Banking.Data.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Data.xlsx) | 139.92 MiB | Excel dataset |
-| [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx) | 1.71 MiB | Excel dataset |
-
-The files are hosted as GitHub Release assets rather than committed into the repository. Access remains restricted while the repository is private. The four original saved files match the GitHub release SHA-256 digests, all archive CRC checks passed, and workbook sheets were inspected. Actual Power Query source mappings and refresh behavior remain pending Desktop validation. See the [validation audit](documentation/validation-audit.md). See [dataset inventory](data/README.md) and [report setup notes](dashboard/README.md).
-
-## Interactive web dashboard
-
-[Open the live interactive dashboard](https://bassam-murad.github.io/projects/interactive-banking.html) · [Standalone dashboard source](projects/interactive-banking.html). All five completed report pages are now available: Executive Summary, Financial Performance, Loan Portfolio, Deposit Intelligence Hub and Branch Performance. Download and extract the full repository ZIP, open index.html, and launch the interactive dashboard. It uses original synthetic data aggregates and exported Power BI visual code with browser-side calculations, without a server or visitor login. Independent source-to-web reconciliation passed 142,098 aggregate-value comparisons with no mismatches at the stated tolerance. Exact Power BI runtime parity remains under validation. [Validation audit](documentation/validation-audit.md). [Web data definitions and validation notes](documentation/web-dashboard.md).
-
-## Dashboard showcase
-
-The recorded Power BI demonstration covers five analytical pages, with interactive filters, drill-downs, custom tooltips and a consistent purple glass-style interface.
-
-The gallery below presents the five demonstrated analytical pages. All eight portfolio images are stored under `Banking_GitHub_Assets/assets/`; the dashboard video is linked below.
-
-## Business objectives
-
-- Monitor profitability, deposits, lending, customer activity and portfolio risk.
-- Identify month-over-month and year-over-year changes in banking performance.
-- Analyze loan exposure and non-performing loans.
-- Evaluate deposit concentration, growth and geographical distribution.
-- Compare branch performance and identify areas requiring further investigation.
-
-## Report pages
-
-| Page | Analytical focus | Status |
-| --- | --- | --- |
-| Executive Summary | Net profit, deposits, outstanding loans, NPL ratio, customers, ROE, profit trends and branch profit variance | Demonstrated |
-| Financial Performance | Profit architecture, income and expense drivers, variance analysis and financial efficiency | Demonstrated |
-| Loan Portfolio | Loan exposure, risk landscape, portfolio composition, loan intelligence and origination trends | Demonstrated |
-| Deposit Intelligence Hub | Deposit balances, growth, concentration, channel activity and province/city/branch drill-down | Demonstrated |
-| Branch Performance | Branch rankings, comparative performance and branch performance DNA | Demonstrated |
-| Customer Analytics | Customer segmentation, product ownership, balances and activity | Not covered in current demo |
-| Transaction Analysis | Transaction value and volume by type, channel, geography and time | Not covered in current demo |
-
-## Dashboard gallery
-
-Five actual Power BI report pages, presented using original dashboard captures on a consistent 1920 × 1080 canvas. Click any image or its viewing link to open the full-size PNG in GitHub's file viewer.
+| Dashboard | Live interactive version |
+| --- | --- |
+| Executive Summary | [Open dashboard](https://bassam-murad.github.io/projects/interactive-banking.html) |
+| Financial Performance | [Open dashboard](https://bassam-murad.github.io/projects/interactive-financial-performance.html) |
+| Loan Portfolio | [Open dashboard](https://bassam-murad.github.io/projects/interactive-loan-portfolio.html) |
+| Deposit Intelligence Hub | [Open dashboard](https://bassam-murad.github.io/projects/interactive-deposit-intelligence.html) |
+| Branch Performance | [Open dashboard](https://bassam-murad.github.io/projects/interactive-branch-performance.html) |
 
 ### 01 · Executive Summary
-Executive KPIs, net profit variance ticker, profitability trends, provincial profit contribution, credit risk and liquidity analysis.
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png" alt="Executive Summary" width="820">
-  </a>
-</p>
+An executive view of profitability, deposits, outstanding loans, non-performing loan ratio, customers and annualized ROE. Explore monthly profit movements, provincial contribution, risk and liquidity to identify areas requiring attention.
 
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)
+[![Actual Power BI Executive Summary](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)](https://bassam-murad.github.io/projects/interactive-banking.html)
+
+[**Explore Executive Summary**](https://bassam-murad.github.io/projects/interactive-banking.html) · [View original screenshot](Banking_GitHub_Assets/assets/screenshots/01-executive-summary.png)
 
 ### 02 · Financial Performance
-Financial profit architecture, income and expense flows, profit change attribution and financial efficiency.
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png" alt="Financial Performance" width="820">
-  </a>
-</p>
+Follow revenue, net interest income, operating costs and net profit. The profit architecture, change attribution and efficiency visualizations explain what drives performance across reporting periods and locations.
 
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)
+[![Actual Power BI Financial Performance](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)](https://bassam-murad.github.io/projects/interactive-financial-performance.html)
+
+[**Explore Financial Performance**](https://bassam-murad.github.io/projects/interactive-financial-performance.html) · [View original screenshot](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)
 
 ### 03 · Loan Portfolio
-Credit portfolio KPIs, loan exposure and risk landscape, loan intelligence assistant and origination momentum.
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png" alt="Loan Portfolio" width="820">
-  </a>
-</p>
+Analyze active credit exposure, loan composition, delinquency and origination trends. Explore the exposure and risk landscape and use the rule-based Loan Intelligence Assistant for targeted portfolio questions.
 
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)
+[![Actual Power BI Loan Portfolio](Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)](https://bassam-murad.github.io/projects/interactive-loan-portfolio.html)
+
+[**Explore Loan Portfolio**](https://bassam-murad.github.io/projects/interactive-loan-portfolio.html) · [View original screenshot](Banking_GitHub_Assets/assets/screenshots/03-loan-portfolio.png)
 
 ### 04 · Deposit Intelligence Hub
-Deposit growth, concentration by province, geographic drill-down and monthly balance change drivers.
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png" alt="Deposit Intelligence Hub" width="820">
-  </a>
-</p>
+Explore deposit balances, growth, product mix and concentration by province, city, branch and segment. The waterfall chart identifies the major contributors to changes in deposits.
 
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)
+[![Actual Power BI Deposit Intelligence Hub](Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)](https://bassam-murad.github.io/projects/interactive-deposit-intelligence.html)
+
+[**Explore Deposit Intelligence Hub**](https://bassam-murad.github.io/projects/interactive-deposit-intelligence.html) · [View original screenshot](Banking_GitHub_Assets/assets/screenshots/04-deposit-intelligence-hub.png)
 
 ### 05 · Branch Performance
-Comparative branch rankings, transaction channel performance and branch performance DNA.
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png" alt="Branch Performance" width="820">
-  </a>
-</p>
+Compare active branches by completed physical-branch transaction volume, value and channel share. Interactive rankings and Branch Performance DNA reveal changes, operational momentum and consistency.
 
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)
+[![Actual Power BI Branch Performance](Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)](https://bassam-murad.github.io/projects/interactive-branch-performance.html)
 
-## Video demonstration
+[**Explore Branch Performance**](https://bassam-murad.github.io/projects/interactive-branch-performance.html) · [View original screenshot](Banking_GitHub_Assets/assets/screenshots/05-branch-performance.png)
 
-Explore the five analytical pages of the original Power BI report, including interactive filters, drill-downs, custom tooltips and advanced visualizations.
+## Original Power BI video demonstration
 
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4">
-    <img src="/Banking_GitHub_Assets/assets/cover.png" alt="Download the Banking Performance Analytics video" width="1000">
-  </a>
-</p>
+Watch the edited recording of the five completed report pages in action, with filters, drill-downs, tooltips and custom visual interactions.
 
-**[Download Banking Performance Analytics (MP4)](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)** · 22.07 MB
+[![Watch the actual Power BI report demonstration](Banking_GitHub_Assets/assets/screenshots/02-financial-performance.png)](https://bassam-murad.github.io/projects/banking-performance-analytics.html#video)
 
-The original-quality MP4 exceeds GitHub's 10 MB file-preview limit. Download it to watch locally; an online playback link may be added separately.
+[**Play the original video in the browser**](https://bassam-murad.github.io/projects/banking-performance-analytics.html#video) · [Download MP4](https://github.com/Bassam-Murad/Banking-Performance-Analytics/raw/refs/heads/main/demo/Banking_Performance_Analytics.mp4)
 
-[Video demonstration details](demo/README.md)
+The recording is approximately 2 minutes 44 seconds and presents the original report, rather than a simulated interface.
 
-The recording uses synthetic data and has been edited for presentation; it is not a report performance benchmark.
+## Analytical findings
 
-## Technical showcase — DAX and custom visuals
+Example checkpoints for September 2026, across all branches and segments:
 
-Seven original DAX measures demonstrate the use of filter-aware calculations, HTML/CSS layouts, animation, JavaScript interactions and SVG chart rendering.
+| KPI | Value |
+| --- | ---: |
+| Net profit | $42.82M |
+| Revenue | $126.06M |
+| Net interest income | $82.62M |
+| Financial monthly deposits | $20.09B |
+| Financial monthly outstanding loans | $16.07B |
+| Monthly customer snapshot | 400,000 |
+| Completed physical-branch transactions | 2,700 |
+| Completed physical-branch transaction value | $20.45M |
 
-| Selected implementation | Source code |
+These are synthetic case-study figures independently reconciled against the Excel sources. Detailed active-loan exposure and monthly balance metrics have different definitions; see the [data dictionary](documentation/data-dictionary.md) for calculation context.
+
+## Data architecture
+
+The project combines detailed account, loan and transaction facts with monthly financial, customer, account and loan snapshots. Shared dimensions support analysis across the hierarchy **Country → Province → City → Branch** and across products, customers, segments and time.
+
+| Fact tables | Dimension tables |
 | --- | --- |
-| Branch Profit News Ticker | [View DAX](dax/executive-summary/branch-profit-news-ticker.dax) |
-| Financial Performance KPIs | [View DAX](dax/financial-performance/financial-performance-kpis.dax) |
-| Financial Profit Change Attribution | [View DAX](dax/financial-performance/profit-change-attribution.dax) |
-| Loan Intelligence Assistant | [View DAX](dax/loan-portfolio/loan-intelligence-assistant.dax) |
-| Deposit Growth Drivers | [View DAX](dax/deposit-intelligence/deposit-growth-drivers.dax) |
-| Branch Performance Intelligence | [View DAX](dax/branch-performance/branch-performance-intelligence.dax) |
-| Branch Performance DNA | [View DAX](dax/branch-performance/branch-performance-dna.dax) |
+| FactFinancialMonthly | DimDate |
+| FactAccountMonthly | DimBranch |
+| FactLoanMonthly | DimProduct |
+| FactCustomerMonthly | DimCustomer |
+| FactAccount | DimSegment |
+| FactLoan | |
+| FactTransaction | |
 
-[Read the technical showcase, dependencies and implementation notes](dax/README.md). The original expressions are preserved; Power BI runtime validation is pending.
+The dedicated `All Measures` table organizes DAX calculations and custom visuals separately.
 
-## Advanced report features
+[![Actual Power BI data model](Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)](Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)
 
-- Custom HTML, CSS and SVG visuals driven by DAX measures.
-- Executive KPI cards with period-over-period comparisons and conditional formatting.
-- Animated branch net profit variance ticker with custom-designed tooltips.
-- Financial flow visualization, loan exposure treemap, deposit concentration map and waterfall analysis.
-- Branch rankings and performance DNA visualizations.
-- Report navigation and slicers for reporting month, province, city, branch and customer segment.
-- Multi-level geographical analysis and interactive drill-down.
+[Data model documentation](documentation/data-model.md) · [Data dictionary](documentation/data-dictionary.md)
 
-## Data model
+## Engineering and technical showcase
 
-The Power BI semantic model contains **13 tables: 5 dimension tables, 7 fact tables and 1 dedicated measures table**. It combines detailed account, transaction and loan data with monthly analytical fact tables.
+[![Actual Power BI DAX measures organization](Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)](Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
 
-| Table | Category | Analytical purpose |
-| --- | --- | --- |
-| `DimDate` | Dimension | Calendar and reporting-period analysis |
-| `DimCustomer` | Dimension | Customer attributes and segmentation |
-| `DimSegment` | Dimension | Customer segment classification |
-| `DimProduct` | Dimension | Banking products and product categories |
-| `DimBranch` | Dimension | Branch attributes and geographical analysis |
-| `FactAccount` | Detailed fact | Account-level balances and account information |
-| `FactTransaction` | Detailed fact | Transaction amounts, channels and activity |
-| `FactLoan` | Detailed fact | Loan-level principal, outstanding balances and repayment risk |
-| `FactFinancialMonthly` | Monthly fact | Financial performance, income, expenses and equity |
-| `FactAccountMonthly` | Monthly fact | Account counts and monthly closing balances |
-| `FactCustomerMonthly` | Monthly fact | Monthly customer counts by analytical dimensions |
-| `FactLoanMonthly` | Monthly fact | Monthly loan counts, outstanding balances and risk classifications |
-| `All Measures` | Measures table | Central organization of DAX calculations and report measures |
+Seven original DAX expressions demonstrate filter-aware calculations, HTML/CSS glass components, custom SVG charts, JavaScript interactions, dynamic tooltips, geographic drill-down and ranking. The source expressions are available in the repository.
 
-Geographic hierarchy: `Country → Province → City → Branch`.
-
-The model uses shared dimensions across detailed and monthly fact tables, with a separate segment dimension related to the customer dimension. See the [semantic model and architecture](documentation/data-model.md) and [data dictionary](documentation/data-dictionary.md) for documented table purposes, known column references and metric definitions. The PBIX diagram confirms all 13 table names. Exact relationship properties and source mappings remain pending Desktop semantic-model inspection.
-
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png" alt="Power BI semantic model" width="820">
-  </a>
-</p>
-
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/06-data-modeling.png)
-
-## DAX measures organization
-
-The dedicated `All Measures` table uses display folders for analytical pages, core KPIs and custom HTML components such as charts, filters, KPI cards and navigation.
-
-<p align="center">
-  <a href="https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png">
-    <img src="/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png" alt="DAX measures organization" width="820">
-  </a>
-</p>
-
-[View full-size image on GitHub](https://github.com/Bassam-Murad/Banking-Performance-Analytics/blob/main/Banking_GitHub_Assets/assets/screenshots/07-dax-measures-organization.png)
-
-## Independent SQL validation showcase
-
-Four read-only analytical SQL queries were created and tested using the original synthetic monthly Excel datasets. They demonstrate financial KPIs with calendar-aligned comparisons, province-level deposits, customer status counts and active-loan risk. They are supplemental portfolio examples, not original report ETL or confidential employer SQL. [SQL queries and reproducible execution guide](sql/README.md).
-
-## Architecture, reproducibility and security
-
-| Documentation | Scope |
+| Component | Source |
 | --- | --- |
-| [Semantic model and architecture](documentation/data-model.md) | 13-table design, logical data flow and temporal semantics |
-| [Data dictionary](documentation/data-dictionary.md) | Source-grounded field inventory and KPI definitions |
-| [Local setup and refresh guide](documentation/refresh-guide.md) | Download, configure source paths and validate report refresh |
-| [Release reproducibility and source validation](documentation/validation-audit.md) | Asset integrity, workbook/PBIX inventory and 142,098 source-to-web comparisons |
-| [Pre-publication privacy review](documentation/privacy-review.md) | Current and historical files, release metadata, media and remaining owner confirmation |
-| [Row-level security — proposed deployment design](documentation/row-level-security.md) | Dynamic branch-level authorization and planned security tests |
+| Branch Profit News Ticker | [DAX](dax/executive-summary/branch-profit-news-ticker.dax) |
+| Financial Performance KPIs | [DAX](dax/financial-performance/financial-performance-kpis.dax) |
+| Financial Profit Change Attribution | [DAX](dax/financial-performance/profit-change-attribution.dax) |
+| Loan Intelligence Assistant | [DAX](dax/loan-portfolio/loan-intelligence-assistant.dax) |
+| Deposit Growth Drivers | [DAX](dax/deposit-intelligence/deposit-growth-drivers.dax) |
+| Branch Performance Intelligence | [DAX](dax/branch-performance/branch-performance-intelligence.dax) |
+| Branch Performance DNA | [DAX](dax/branch-performance/branch-performance-dna.dax) |
 
-### Row-level security (RLS)
+[Technical implementation notes](dax/README.md) · [Technical Lab](https://bassam-murad.github.io/technical-lab.html)
 
-The current report is a synthetic-data Desktop portfolio and is not deployed to Power BI Service or Report Server. RLS is deliberately deferred, not implemented. For a future governed deployment, the proposed dynamic RLS design maps user identities to authorized branches: executives receive explicitly granted network access, regional managers receive their assigned province(s), and branch managers receive their assigned branch(es). Unmapped users receive no business rows. The design must be validated across detailed and monthly facts and customer scope before service deployment.
+### Independent SQL validation
 
-See the [RLS design, illustrative DAX and planned acceptance tests](documentation/row-level-security.md).
+Four read-only SQLite analytical queries reproduce financial KPIs, provincial deposits, customer counts and active-loan snapshot risk from synthetic source workbooks. A Python runner makes the SQL checks reproducible locally. This is a supplemental validation showcase, not the original Power BI ETL.
 
-## Key performance indicators
+[SQL examples, runner and verified outputs](sql/README.md)
 
-| Financial performance | Deposits and lending | Customers and branches |
-| --- | --- | --- |
-| Net profit | Total deposits | Total customers |
-| Annualized ROE | Net deposit balance change | Active and dormant customers |
-| Month-over-month variance | Deposit growth | Branch performance |
-| Year-over-year variance | Outstanding loans | Geographic contribution |
-| Profit contribution | Non-performing loan ratio | Channel activity |
+## Validation and release files
 
-## Technology stack
+Source reconciliation covered **142,098 aggregate-value comparisons** across five web dashboard pages, with **zero mismatches** at the documented tolerance. All four original release files match their recorded SHA-256 fingerprints and passed ZIP integrity checks. See the [validation audit](documentation/validation-audit.md).
 
-| Area | Technologies |
-| --- | --- |
-| Business intelligence | Microsoft Power BI Desktop |
-| Data modeling | Power BI semantic model |
-| Calculations | DAX |
-| Custom visualization | HTML, CSS, SVG |
-| Data sources and preparation | Excel / Power Query (original report; source bindings not revalidated) |
-| Independent validation | SQLite SQL / Python (supplemental showcase) |
-| Data source | Synthetic banking dataset |
-| Documentation and versioning | GitHub |
+The original Power BI report uses Excel files on the author's desktop. After downloading, users must configure the source paths to their own local copies. Actual Power BI Desktop refresh and DAX runtime parity were deferred, so this is not represented as a completed Desktop refresh test.
 
-## Geographic coverage
+[Release v1.0.0 — original project files](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/tag/v1.0.0)
 
-- **Ontario:** Toronto, Ottawa, Hamilton, London, Kingston
-- **British Columbia:** Vancouver, Burnaby, Victoria, Surrey
-- **Alberta:** Calgary, Edmonton
+| File | Size |
+| --- | ---: |
+| [Banking.Performance.Analysis.pbix](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Performance.Analysis.pbix) | 75.67 MiB |
+| [Bank.Financial.Monthly.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Bank.Financial.Monthly.xlsx) | 272 KiB |
+| [Banking.Data.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Banking.Data.xlsx) | 139.92 MiB |
+| [Monthly.Snapshots.-.2024.to.2026.xlsx](https://github.com/Bassam-Murad/Banking-Performance-Analytics/releases/download/v1.0.0/Monthly.Snapshots.-.2024.to.2026.xlsx) | 1.71 MiB |
 
-## Planned repository organization
+**Access:** The live web dashboard is public; the banking repository and original release assets are private pending owner approval.
 
-```text
-Banking-Performance-Analytics/
-├── README.md
-├── Banking_GitHub_Assets/
-│   └── assets/
-│       ├── cover.png
-│       └── screenshots/ # Five report pages, data model and DAX organization
-├── demo/            # Recorded demonstrations
-├── data/            # Original synthetic Excel datasets (.xlsx)
-├── dashboard/       # Original Power BI report (.pbix)
-├── dax/             # Selected calculations and HTML visuals
-├── sql/             # Selected data preparation scripts
-└── documentation/   # Data dictionary, setup guide, model and analytical documentation
-```
+[Local setup and refresh guide](documentation/refresh-guide.md) · [Workbook inventory](data/README.md) · [Power BI release notes](dashboard/README.md)
 
-This structure describes the intended portfolio release; files will be added progressively.
+## Scope and governance
 
-## Portfolio release checklist
+- Five populated report pages are implemented in Power BI and in the web edition. Two empty PBIX placeholders — Customer Analytics and Transaction Analysis — are intentionally excluded from the interactive navigation.
+- The independent static browser adaptation is not Power BI Service; exact Power BI filter-context parity is not asserted and secure RLS is not enforced. The [proposed RLS design](documentation/row-level-security.md) describes a future governed deployment, not an implemented security system.
+- This is a fictional Canadian banking case study using synthetic data, not the performance of any real bank. All publication-ready assets, including original release binaries, are subject to the owner's privacy and sharing review.
 
-- [x] Define banking analytics use case and synthetic data scope
-- [x] Demonstrate Executive Summary
-- [x] Demonstrate Financial Performance
-- [x] Demonstrate Loan Portfolio
-- [x] Demonstrate Deposit Intelligence Hub
-- [x] Demonstrate Branch Performance
-- [x] Prepare edited dashboard recordings
-- [x] Collect screenshots of all five demonstrated dashboard pages and the data model
-- [ ] Obtain higher-resolution captures where needed for publication and optional tooltip/drill-down close-ups
-- [x] Create professional promotional cover artwork
-- [x] Prepare seven standardized dashboard and technical screenshots
-- [x] Prepare README dashboard gallery and technical image references
-- [x] Upload cover and seven screenshots and verify repository image paths
-- [ ] Resolve image preview issue and verify all eight images render in a browser
-- [x] Upload and link the dashboard demonstration video (download available)
-- [x] Build and redesign Bamour Portfolio with seven personal sections, animated intelligence artwork and left navigation; preserve banking case study with MP4 player and image gallery
-- [ ] Review profile details, supply verified certifications and career history; test redesigned navigation and animations in browser
-- [x] Complete and link published release assets (PBIX and Excel workbooks)
-- [x] Establish dedicated personal-site repository for the permanent portfolio address
-- [x] Publish the separate personal-site repository through GitHub Pages
-- [ ] Complete final media playback and image viewing checks on desktop and mobile
-- [x] Upload synthetic Excel source datasets (.xlsx) to GitHub Releases and document their filenames under data/
-- [x] Upload Power BI Desktop report (.pbix) to GitHub Releases and document it under dashboard/
-- [x] Document known field definitions and local refresh procedure
-- [x] Verify release file SHA-256 digests, ZIP integrity, workbook sheet inventory, PBIX diagram and page layout
-- [x] Reconcile tested source-to-web aggregate values across all five pages (142,098 comparisons, zero mismatches; see audit)
-- [ ] Inspect exact Power Query source paths, navigation bindings and complete model metadata in Power BI Desktop
-- [ ] Power BI Desktop refresh test deferred by project owner (not independently tested)
-- [x] Document and integrate seven selected DAX/HTML visual measures
-- [x] Add and execute independent portfolio-safe SQL validation examples (original report SQL was not supplied)
-- [ ] Power BI Desktop DAX/runtime validation deferred by project owner; not performed in this review
-- [x] Document semantic model architecture and proposed RLS design (not implemented)
-- [ ] Verify actual relationships and quantified analytical findings
-- [ ] Review Customer Analytics and Transaction Analysis
-- [x] Scan current tracked HTML, CSS, JS, DAX and Markdown files for common credential and local user-path patterns (no matches)
-- [x] Review accessible Git history (131 commits, 125 distinct text revisions), release metadata, historical/current media and public archive inventory; see [privacy review](documentation/privacy-review.md)
-- [ ] Owner confirms privacy of compressed PBIX source metadata and permission to disclose all original release workbooks/PBIX
-- [ ] Obtain explicit public repository release approval
-
-## Data privacy
-
-This is a fictional banking portfolio project. All customers, branches, identifiers, balances, transactions and financial values are synthetic, as described in the project documentation. It is not intended to represent the performance of any real bank. Portfolio assets must exclude employer data, confidential customer records, credentials and proprietary internal systems.
+[Web dashboard definitions](documentation/web-dashboard.md) · [Privacy review](documentation/privacy-review.md) · [Release checklist](documentation/publication-checklist.md)
 
 ## Author
 
-**Bassam Murad**  
-Senior Data Analyst | Business Intelligence | Power BI | SQL | DAX
+**Bassam Murad** · Senior Data Analyst
 
 *Clear insights. Smarter decisions.*
 
-[LinkedIn](https://linkedin.com/in/bassam-murad) · [GitHub profile](https://github.com/Bassam-Murad)
+[Portfolio](https://bassam-murad.github.io/) · [LinkedIn](https://www.linkedin.com/in/bassam-murad/) · [GitHub](https://github.com/Bassam-Murad) · [Contact](https://bassam-murad.github.io/contact.html)
