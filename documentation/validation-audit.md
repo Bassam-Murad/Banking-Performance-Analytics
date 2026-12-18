@@ -31,7 +31,7 @@ The latter two are intentionally disabled in the standalone web edition. This in
 
 ## Workbook structure
 
-See the [refresh guide](refresh-guide.md) for sheet inventory and filename mappings. The four monthly fact sheets contain 1,782 financial, 10,620 account, 28,885 loan and 3,564 customer rows, spanning Jan 2024–Sep 2026. A streamed read found 400,000 distinct customer keys, 300,000 loan records and 900,000 transaction records. None of those loan or transaction records had an unmatched customer key in the source workbook. FactAccount's declared worksheet extent indicates 580,000 data rows; it was not independently streamed for this reconciliation.
+See the [refresh guide](refresh-guide.md) for sheet inventory and filename mappings. The four monthly fact sheets contain 1,782 financial, 10,620 account, 28,885 loan and 3,564 customer rows, spanning Jan 2024–Sep 2026. A streamed read found 400,000 distinct customer keys, 300,000 loan records and 900,000 transaction records. None of those loan or transaction records had an unmatched customer key in the source workbook. FactAccount has 580,000 data rows, confirmed by counting worksheet XML row elements excluding the header; the individual account balances were not independently reconciled in this audit. Across the eleven distinct data-bearing source tables, the total is **2,225,881 rows**, counting shared DimBranch and DimProduct once and excluding model-only DimSegment and All Measures. This is a source-record count rather than a count queried from the compressed Power BI model.
 
 ## Independent reconciliation
 
@@ -78,7 +78,9 @@ The financial monthly outstanding balance and detailed current active exposure a
 - [ ] Inspect each Power Query Source/Navigation step and actual file path on Windows Power BI Desktop; check source-metadata privacy.
 - [ ] Open a fresh working copy, change source paths to the downloaded workbooks, apply and refresh without errors.
 - [ ] Compare Desktop model row counts, actual cardinality/filter directions, DAX values and five visual pages against the source checkpoints; verify slicers, tooltips, drill-downs and custom visual compatibility.
-- [ ] Record any additional SQL logic if original scripts are available; do not invent SQL used by this project.
+- [x] Independently author and run four synthetic-data SQL validation queries, clearly distinguished from original report ETL. [SQL showcase](../sql/README.md).
+- [x] Perform a limited scan of current tracked text files for common credential formats, quoted credential assignments and Windows local user paths: 37 inspected before adding the SQL showcase, no pattern matches.
+- [ ] Desktop refresh and DAX runtime validation deferred by owner; do not treat as passed.
 - [ ] Complete confidentiality review of binaries and repository history, then obtain explicit publication approval.
 
 Power BI Desktop and its semantic-model runtime were not available in the Linux audit environment. Exact Power Query M, source paths, relationship metadata, runtime visual compatibility and successful refresh therefore remain unverified. No public visibility change was made. Follow the [local setup and refresh guide](refresh-guide.md) to finish the Desktop checks.
